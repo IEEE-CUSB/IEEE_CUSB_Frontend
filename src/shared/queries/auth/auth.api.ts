@@ -1,4 +1,4 @@
-import { apiClient } from '@/shared/config/api.config';
+import { apiClient, UPLOAD_TIMEOUT_MS } from '@/shared/config/api.config';
 import { API_ENDPOINTS } from '@/shared/constants/apiConstants';
 import type {
   ApiResponse,
@@ -35,19 +35,36 @@ export const authApi = {
    * Register new user (default role: Visitor)
    * Note: Backend does NOT return tokens on registration
    */
-  register: async (data: RegisterRequest | FormData): Promise<User> => {
+  registerWithProgress: async (
+    data: RegisterRequest | FormData,
+    onUploadProgress?: (percent: number) => void
+  ): Promise<User> => {
+    const isFormData = data instanceof FormData;
+    const uploadConfig = isFormData
+      ? ({
+          timeout: UPLOAD_TIMEOUT_MS,
+          onUploadProgress: onUploadProgress
+            ? (event: { loaded: number; total?: number }) => {
+                if (event.total && event.total > 0) {
+                  onUploadProgress(
+                    Math.min(100, Math.round((event.loaded * 100) / event.total))
+                  );
+                }
+              }
+            : undefined,
+        } as Record<string, unknown>)
+      : undefined;
+
     const response = await apiClient.post<ApiResponse<{ user: User }>>(
       API_ENDPOINTS.AUTH.REGISTER,
       data,
-      data instanceof FormData
-        ? {
-            headers: {
-              'Content-Type': 'multipart/form-data',
-            },
-          }
-        : undefined
+      uploadConfig
     );
-    return response.data.data.user;
+    return response.data.data?.user ?? (response.data.data as unknown as User);
+  },
+
+  register: async (data: RegisterRequest | FormData): Promise<User> => {
+    return authApi.registerWithProgress(data);
   },
 
   /**
