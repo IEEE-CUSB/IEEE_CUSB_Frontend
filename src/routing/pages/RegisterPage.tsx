@@ -20,10 +20,17 @@ import { VerifyEmailModal } from '@/features/auth/components/VerifyEmailModal';
 export const RegisterPage = () => {
   const { isDark } = useTheme();
   const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
 
-  const { mutate: register, isPending } = useRegister(email => {
-    setVerifyEmail(email);
-  });
+  const { mutate: register, isPending } = useRegister(
+    email => {
+      setUploadProgress(null);
+      setVerifyEmail(email);
+    },
+    percent => {
+      setUploadProgress(percent);
+    }
+  );
 
   const {
     register: registerField,
@@ -86,9 +93,14 @@ export const RegisterPage = () => {
     const cvFile = getSelectedFile(cv);
     if (cvFile) {
       formData.append('cv', cvFile);
+      setUploadProgress(0);
+    } else {
+      setUploadProgress(null);
     }
 
-    register(formData as any);
+    register(formData as any, {
+      onSettled: () => setUploadProgress(null),
+    });
   };
 
   return (
@@ -525,7 +537,11 @@ export const RegisterPage = () => {
               loading={isPending}
               darkMode={isDark}
             >
-              {isPending ? 'Creating account...' : 'Create Account'}
+              {isPending
+                ? uploadProgress !== null && uploadProgress < 100
+                  ? `Uploading CV (${uploadProgress}%)...`
+                  : 'Creating account...'
+                : 'Create Account'}
             </Button>
           </form>
 
