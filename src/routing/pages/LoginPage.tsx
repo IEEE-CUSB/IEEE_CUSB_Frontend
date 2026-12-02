@@ -1,4 +1,3 @@
-import { isAxiosError } from 'axios';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -17,8 +16,9 @@ interface LoginErrorResponse {
   email?: string;
 }
 
-const getLoginErrorResponse = (error: unknown) =>
-  isAxiosError<LoginErrorResponse>(error) ? error.response?.data : undefined;
+const getLoginErrorResponse = (
+  error: any,
+): LoginErrorResponse | undefined => error?.response?.data;
 
 /**
  * Login Page Component
@@ -43,7 +43,7 @@ export const LoginPage = () => {
     resolver: zodResolver(loginSchema),
   });
 
-  const handleLoginError = (error: unknown) => {
+  const handleLoginError = (error: any) => {
     const response = getLoginErrorResponse(error);
     const email = response?.email?.trim();
 
