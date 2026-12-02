@@ -1,5 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { apiClient } from '@/shared/config/api.config';
+import {
+  apiClient,
+  getApiErrorMessage,
+  UPLOAD_TIMEOUT_MS,
+} from '@/shared/config/api.config';
 import { API_ENDPOINTS, QUERY_KEYS } from '@/shared/constants/apiConstants';
 import type { User, Role, ApiResponse, PaginationParams, PaginatedUsersResponse, UserApplicationsData, UserApplicationsResponse } from '@/shared/types/auth.types';
 import toast from 'react-hot-toast';
@@ -62,7 +66,7 @@ export const usersApi = {
     const response = await apiClient.post<CvUploadResponse>(
       API_ENDPOINTS.USERS.UPLOAD_CV,
       formData,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
+      { timeout: UPLOAD_TIMEOUT_MS }
     );
     return response.data;
   },
@@ -296,9 +300,7 @@ export const useUploadCv = () => {
       toast.success('CV uploaded successfully!');
     },
     onError: (error: unknown) => {
-      const message =
-        (error as { response?: { data?: { message?: string } } })?.response
-          ?.data?.message ?? 'Failed to upload CV.';
+      const message = getApiErrorMessage(error, 'Failed to upload CV.');
       toast.error(message);
     },
   });

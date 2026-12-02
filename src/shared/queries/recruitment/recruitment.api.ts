@@ -1,4 +1,4 @@
-import { apiClient } from '@/shared/config/api.config';
+import { apiClient, UPLOAD_TIMEOUT_MS } from '@/shared/config/api.config';
 import { API_ENDPOINTS } from '@/shared/constants/apiConstants';
 import type {
   Vacancy,
@@ -191,7 +191,7 @@ export const uploadVacancyImage = async (
   const response = await apiClient.post<ApiResponse<Vacancy>>(
     API_ENDPOINTS.RECRUITMENT.UPLOAD_VACANCY_IMAGE(vacancyId),
     formData,
-    { headers: { 'Content-Type': 'multipart/form-data' } }
+    { timeout: UPLOAD_TIMEOUT_MS }
   );
   return response.data.data;
 };
@@ -213,7 +213,7 @@ export const uploadApplicationFile = async (
   const response = await apiClient.post<ApiResponse<{ url: string }>>(
     '/recruitment/applications/upload',
     formData,
-    { headers: { 'Content-Type': 'multipart/form-data' } }
+    { timeout: UPLOAD_TIMEOUT_MS }
   );
   return response.data.data;
 };

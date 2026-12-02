@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FiMail, FiX } from 'react-icons/fi';
+import { FiAlertCircle, FiMail, FiX } from 'react-icons/fi';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { useSendEmailOTP, useVerifyEmailOTP } from '@/shared/queries/auth';
 import { OtpInput } from './OtpInput';
@@ -174,6 +174,23 @@ export const VerifyEmailModal = ({ email, onClose }: VerifyEmailModalProps) => {
                 </span>
               </p>
             )}
+          </div>
+
+          {/* Spam notice */}
+          <div
+            className={`mt-5 flex items-start gap-2 rounded-xl border p-3 text-xs leading-relaxed ${
+              isDark
+                ? 'border-amber-900/40 bg-amber-900/20 text-amber-200'
+                : 'border-amber-200 bg-amber-50 text-amber-800'
+            }`}
+          >
+            <FiAlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+              Can't find the email? Check your <strong>Spam</strong> or{' '}
+              <strong>Junk</strong> folder. If it's there, please mark it as{' '}
+              <strong>"Not spam"</strong> to help us reach your inbox in the
+              future.
+            </p>
           </div>
 
           {/* Hint */}
