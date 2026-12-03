@@ -9,6 +9,16 @@ import { Button, InputField, PasswordField } from '@ieee-ui/ui';
 import logo from '@/assets/logo.png';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { ForgotPasswordPanel } from '@/features/auth/components/ForgotPasswordPanel';
+import { VerifyEmailModal } from '@/features/auth/components/VerifyEmailModal';
+
+interface LoginErrorResponse {
+  code?: string;
+  email?: string;
+}
+
+const getLoginErrorResponse = (
+  error: any,
+): LoginErrorResponse | undefined => error?.response?.data;
 
 /**
  * Login Page Component
@@ -16,10 +26,16 @@ import { ForgotPasswordPanel } from '@/features/auth/components/ForgotPasswordPa
 export const LoginPage = () => {
   const { isDark } = useTheme();
   const [showForgotPwd, setShowForgotPwd] = useState(false);
-  const { mutate: login, isPending } = useLogin();
+  const [verificationDismissed, setVerificationDismissed] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState<string | null>(
+    null,
+  );
+  const { mutate: login, isPending, error: loginError } = useLogin();
+
+  const loginErrorData = getLoginErrorResponse(loginError);
+  const isUnverifiedAccountError = loginErrorData?.code === 'EMAIL_NOT_VERIFIED';
 
   const {
-
     register,
     handleSubmit,
     formState: { errors },
@@ -27,8 +43,20 @@ export const LoginPage = () => {
     resolver: zodResolver(loginSchema),
   });
 
+  const handleLoginError = (error: any) => {
+    const response = getLoginErrorResponse(error);
+    const email = response?.email?.trim();
+
+    if (response?.code !== 'EMAIL_NOT_VERIFIED' || !email) return;
+
+    sessionStorage.setItem('pendingVerificationEmail', email);
+    setVerificationEmail(email);
+  };
+
   const onSubmit = (data: LoginFormData) => {
-    login(data);
+    setVerificationEmail(null);
+    setVerificationDismissed(false);
+    login(data, { onError: handleLoginError });
   };
 
   return (
@@ -184,6 +212,18 @@ export const LoginPage = () => {
           )}
         </div>
       </div>
+
+      {isUnverifiedAccountError && verificationEmail && !verificationDismissed && (
+        <VerifyEmailModal
+          email={verificationEmail}
+          onClose={() => setVerificationDismissed(true)}
+          onVerified={() => {
+            sessionStorage.removeItem('pendingVerificationEmail');
+            setVerificationEmail(null);
+            setVerificationDismissed(true);
+          }}
+        />
+      )}
     </div>
   );
 };

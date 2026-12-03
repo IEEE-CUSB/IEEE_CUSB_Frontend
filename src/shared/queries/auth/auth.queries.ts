@@ -45,6 +45,7 @@ export const useLogin = () => {
 
   return useMutation({
     mutationFn: authApi.login,
+    retry: false,
     onSuccess: data => {
       // Store access token in localStorage (refresh token is httpOnly cookie)
       localStorage.setItem('access_token', data.access_token);
@@ -60,6 +61,13 @@ export const useLogin = () => {
       navigate('/');
     },
     onError: (error: any) => {
+      if (
+        error?.response?.data?.code === 'EMAIL_NOT_VERIFIED' &&
+        typeof error?.response?.data?.email === 'string'
+      ) {
+        return;
+      }
+
       const message =
         error?.response?.data?.message || 'Login failed. Please try again.';
       toast.error(message);
@@ -255,6 +263,7 @@ export const useCompleteOAuthProfile = () => {
 export const useSendEmailOTP = () => {
   return useMutation({
     mutationFn: authApi.sendEmailOTP,
+    retry: false,
     onError: (error: any) => {
       const message =
         error?.response?.data?.message ||

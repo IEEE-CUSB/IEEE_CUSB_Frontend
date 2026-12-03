@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiArrowLeft } from 'react-icons/fi';
 import { registerSchema } from '@/features/auth/schemas';
-import { useRegister } from '@/shared/queries/auth';
+import { useRegister, useSendEmailOTP } from '@/shared/queries/auth';
 import { Button, InputField, PasswordField, Select } from '@ieee-ui/ui';
 import UniversityList from '@/constants/universityList';
 import FacultyList from '@/constants/facultyList';
@@ -19,13 +19,33 @@ import { VerifyEmailModal } from '@/features/auth/components/VerifyEmailModal';
  */
 export const RegisterPage = () => {
   const { isDark } = useTheme();
+  const navigate = useNavigate();
   const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
+  const [otpSendFailed, setOtpSendFailed] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const { mutate: sendOTP, isPending: isSendingOTP } = useSendEmailOTP();
+
+  const requestVerificationCode = (email: string) => {
+    setOtpSendFailed(false);
+    sendOTP(
+      { email },
+      {
+        onSuccess: () => {
+          setVerifyEmail(email);
+        },
+        onError: () => {
+          setOtpSendFailed(true);
+        },
+      },
+    );
+  };
 
   const { mutate: register, isPending } = useRegister(
     email => {
       setUploadProgress(null);
-      setVerifyEmail(email);
+      setPendingVerificationEmail(email);
+      requestVerificationCode(email);
     },
     percent => {
       setUploadProgress(percent);
@@ -557,14 +577,72 @@ export const RegisterPage = () => {
               Sign in
             </Link>
           </p>
+
+          {pendingVerificationEmail && otpSendFailed && !verifyEmail && (
+            <Button
+              htmlType="button"
+              onClick={() =>
+                requestVerificationCode(pendingVerificationEmail)
+              }
+              type="primary"
+              className="mt-4 w-full"
+              disabled={isSendingOTP}
+              darkMode={isDark}
+            >
+              Retry sending verification code
+            </Button>
+          )}
         </div>
       </div>
+
+      {isSendingOTP && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sending-verification-title"
+        >
+          <div
+            className={`w-full max-w-sm rounded-2xl p-8 text-center shadow-2xl ${
+              isDark
+                ? 'border border-gray-800 bg-gray-900'
+                : 'border border-gray-100 bg-white'
+            }`}
+          >
+            <div
+              className="mx-auto mb-5 h-10 w-10 animate-spin rounded-full border-4 border-primary/30 border-t-primary"
+              aria-hidden="true"
+            />
+            <h2
+              id="sending-verification-title"
+              className={`text-lg font-semibold ${
+                isDark ? 'text-white' : 'text-gray-900'
+              }`}
+            >
+              Sending verification code
+            </h2>
+            <p className={`mt-2 text-sm ${
+              isDark ? 'text-gray-400' : 'text-gray-500'
+            }`}>
+              Please wait while we send a code to your email.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Email verification modal — shown after successful registration */}
       {verifyEmail && (
         <VerifyEmailModal
           email={verifyEmail}
-          onClose={() => setVerifyEmail(null)}
+          onClose={() => {
+            setVerifyEmail(null);
+            navigate('/login');
+          }}
+          onVerified={() => {
+            setPendingVerificationEmail(null);
+            setVerifyEmail(null);
+            navigate('/login');
+          }}
         />
       )}
     </div>
