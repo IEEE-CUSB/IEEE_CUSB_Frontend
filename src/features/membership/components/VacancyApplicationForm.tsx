@@ -1,5 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { uuidToShortId } from '@/shared/utils/helpers';
+import { savePostAuthRedirect, clearPostAuthRedirect } from '@/shared/utils/postAuthRedirect';
 import { useAppSelector } from '@/shared/store/hooks';
 import { Vacancy } from '@/shared/types/recruitment.types';
 import { useApplyToVacancy } from '@/shared/queries/recruitment';
@@ -28,6 +30,18 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
   const [pendingFiles, setPendingFiles] = useState<Record<string, File>>({});
 
   const applyMutation = useApplyToVacancy();
+
+  // Once the user is back here logged in, the saved return path has done its job
+  useEffect(() => {
+    if (isAuthenticated) clearPostAuthRedirect();
+  }, [isAuthenticated]);
+
+  // Remember this vacancy's page so login / registration brings the user back
+  // to its application form (works from the details page and the apply modal)
+  const goToAuth = (path: '/login' | '/register') => {
+    savePostAuthRedirect(`/v/${uuidToShortId(vacancy.id)}`);
+    navigate(path);
+  };
 
   const sortedQuestions = useMemo(() => {
     if (!vacancy?.questions) return [];
@@ -130,8 +144,11 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
     return (
       <div className={`text-center p-8 rounded-xl border ${isDark ? 'border-gray-700 bg-gray-900/50' : 'border-gray-200 bg-gray-50'}`}>
         <h4 className={`text-base font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Sign in to Apply</h4>
-        <p className={`text-sm mb-4 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>You must be logged in to apply for vacancies.</p>
-        <Button buttonText="Login / Register" onClick={() => navigate('/login')} type="primary" darkMode={isDark} />
+        <p className={`text-sm mb-4 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>You must be logged in to apply for vacancies. We'll bring you right back here afterwards.</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button buttonText="Create Account" onClick={() => goToAuth('/register')} type="primary" width="fit" darkMode={isDark} />
+          <Button buttonText="Login" onClick={() => goToAuth('/login')} type="basic" width="fit" darkMode={isDark} />
+        </div>
       </div>
     );
   }

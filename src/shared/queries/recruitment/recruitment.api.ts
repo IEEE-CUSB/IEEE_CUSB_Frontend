@@ -241,3 +241,24 @@ export const getSharedApplicationCv = async (token: string, applicationId: strin
   const response = await apiClient.get<Blob>(`/recruitment/shared-applications/${token}/${applicationId}/cv`, { responseType: 'blob' });
   return response.data;
 };
+
+export interface SharedApplicationDecision {
+  status: 'ACCEPTED' | 'REJECTED';
+  message?: string;
+  /** The responsibility pledge was accepted (required by the backend) */
+  acknowledged: true;
+  /** Name typed as the "signature" in the pledge */
+  signed_by: string;
+}
+
+export const decideSharedApplication = async (
+  token: string,
+  applicationId: string,
+  data: SharedApplicationDecision
+): Promise<{ id: string; status: string }> => {
+  const response = await apiClient.patch<ApiResponse<{ id: string; status: string }>>(
+    `/recruitment/shared-applications/${token}/${applicationId}/status`,
+    data
+  );
+  return response.data.data;
+};

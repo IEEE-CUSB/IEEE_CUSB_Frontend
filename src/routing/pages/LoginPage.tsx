@@ -31,6 +31,9 @@ export const LoginPage = () => {
     null,
   );
   const { mutate: login, isPending, error: loginError } = useLogin();
+  // Last submitted credentials (memory only) so we can sign in again
+  // automatically once the user verifies their email.
+  const [lastCredentials, setLastCredentials] = useState<LoginFormData | null>(null);
 
   const loginErrorData = getLoginErrorResponse(loginError);
   const isUnverifiedAccountError = loginErrorData?.code === 'EMAIL_NOT_VERIFIED';
@@ -56,6 +59,7 @@ export const LoginPage = () => {
   const onSubmit = (data: LoginFormData) => {
     setVerificationEmail(null);
     setVerificationDismissed(false);
+    setLastCredentials(data);
     login(data, { onError: handleLoginError });
   };
 
@@ -221,6 +225,9 @@ export const LoginPage = () => {
             sessionStorage.removeItem('pendingVerificationEmail');
             setVerificationEmail(null);
             setVerificationDismissed(true);
+            // Retry the login now that the email is verified
+            if (lastCredentials) login(lastCredentials, { onError: handleLoginError });
+            setLastCredentials(null);
           }}
         />
       )}

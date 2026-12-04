@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiArrowLeft } from 'react-icons/fi';
 import { registerSchema } from '@/features/auth/schemas';
-import { useRegister, useSendEmailOTP } from '@/shared/queries/auth';
+import { useLogin, useRegister, useSendEmailOTP } from '@/shared/queries/auth';
 import { Button, InputField, PasswordField, Select } from '@ieee-ui/ui';
 import UniversityList from '@/constants/universityList';
 import FacultyList from '@/constants/facultyList';
@@ -24,6 +24,10 @@ export const RegisterPage = () => {
   const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
   const [otpSendFailed, setOtpSendFailed] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  // Credentials kept in memory only, so we can sign the user in right after
+  // they verify their email (and send them back to where they started).
+  const credentialsRef = useRef<{ identifier: string; password: string } | null>(null);
+  const { mutate: login } = useLogin();
   const { mutate: sendOTP, isPending: isSendingOTP } = useSendEmailOTP();
 
   const requestVerificationCode = (email: string) => {
@@ -95,6 +99,7 @@ export const RegisterPage = () => {
 
   const onSubmit = (data: any) => {
     const { major, cv, ...rest } = data;
+    credentialsRef.current = { identifier: rest.email, password: rest.password };
     const formData = new FormData();
     formData.append('email', rest.email);
     formData.append('username', rest.username);
@@ -641,7 +646,12 @@ export const RegisterPage = () => {
           onVerified={() => {
             setPendingVerificationEmail(null);
             setVerifyEmail(null);
-            navigate('/login');
+            // Sign in straight away; useLogin then returns the user to the page
+            // they came from (e.g. a vacancy form). Fall back to /login if needed.
+            const creds = credentialsRef.current;
+            credentialsRef.current = null;
+            if (creds) login(creds, { onError: () => navigate('/login') });
+            else navigate('/login');
           }}
         />
       )}

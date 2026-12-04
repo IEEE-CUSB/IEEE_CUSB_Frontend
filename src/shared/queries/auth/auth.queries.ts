@@ -11,6 +11,7 @@ import {
   clearAuth,
 } from '@/shared/store/slices/authSlice';
 import type { UpdateUserRequest } from '@/shared/types/auth.types';
+import { getPostAuthRedirect } from '@/shared/utils/postAuthRedirect';
 
 /**
  * Hook to get the current authenticated user
@@ -58,7 +59,8 @@ export const useLogin = () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.AUTH.CURRENT_USER });
 
       toast.success('Login successful! Welcome back.');
-      navigate('/');
+      // Return the user to where they started (e.g. a vacancy form), if any
+      navigate(getPostAuthRedirect() ?? '/', { replace: true });
     },
     onError: (error: any) => {
       if (
@@ -281,7 +283,7 @@ export const useVerifyEmailOTP = (onSuccess?: () => void) => {
   return useMutation({
     mutationFn: authApi.verifyEmailOTP,
     onSuccess: () => {
-      toast.success('Email verified! Please log in.');
+      toast.success('Email verified!');
       onSuccess?.();
     },
     onError: (error: any) => {
