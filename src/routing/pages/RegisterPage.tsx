@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
@@ -12,6 +12,7 @@ import { getDepartmentsForFaculty } from '@/constants/departmentList';
 import logo from '@/assets/logo.png';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { VerifyEmailModal } from '@/features/auth/components/VerifyEmailModal';
+import { makeLocalFileCopy, FileReadError } from '@/shared/utils/localFileCopy';
 
 /**
  * Register Page Component
@@ -60,6 +61,8 @@ export const RegisterPage = () => {
     register: registerField,
     handleSubmit,
     watch,
+    setValue,
+    setError,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
@@ -97,7 +100,36 @@ export const RegisterPage = () => {
   const selectedCvFile = getSelectedFile(cvFile);
   const cvFileName = selectedCvFile?.name ?? '';
 
-  const onSubmit = (data: any) => {
+  // Read the CV into memory as soon as it is picked. Files chosen from
+  // Google Drive on Android otherwise fail mid-upload with "Network Error".
+  const cvCopyRef = useRef<File | null>(null);
+  const [isReadingCv, setIsReadingCv] = useState(false);
+  const { onChange: onCvFieldChange, ...cvField } = registerField('cv');
+
+  const rejectCv = (input: HTMLInputElement | null, message: string) => {
+    cvCopyRef.current = null;
+    if (input) input.value = '';
+    setValue('cv', null);
+    setError('cv', { type: 'manual', message });
+  };
+
+  const handleCvChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    await onCvFieldChange(event);
+    cvCopyRef.current = null;
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    setIsReadingCv(true);
+    try {
+      cvCopyRef.current = await makeLocalFileCopy(file);
+    } catch (error) {
+      rejectCv(input, error instanceof FileReadError ? error.message : 'Could not read this file.');
+    } finally {
+      setIsReadingCv(false);
+    }
+  };
+
+  const onSubmit = async (data: any) => {
     const { major, cv, ...rest } = data;
     credentialsRef.current = { identifier: rest.email, password: rest.password };
     const formData = new FormData();
@@ -117,7 +149,16 @@ export const RegisterPage = () => {
     // CV is optional — only append if a valid PDF file was selected
     const cvFile = getSelectedFile(cv);
     if (cvFile) {
-      formData.append('cv', cvFile);
+      let cvToSend = cvCopyRef.current;
+      if (!cvToSend) {
+        try {
+          cvToSend = await makeLocalFileCopy(cvFile);
+        } catch (error) {
+          rejectCv(null, error instanceof FileReadError ? error.message : 'Could not read this file.');
+          return;
+        }
+      }
+      formData.append('cv', cvToSend);
       setUploadProgress(0);
     } else {
       setUploadProgress(null);
@@ -433,9 +474,10 @@ export const RegisterPage = () => {
                   id="cv"
                   type="file"
                   accept=".pdf,application/pdf"
-                  disabled={isPending}
+                  disabled={isPending || isReadingCv}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
-                  {...registerField('cv')}
+                  {...cvField}
+                  onChange={handleCvChange}
                 />
                 <div className="flex flex-col items-center justify-center space-y-2 text-center pointer-events-none">
                   {cvFileName ? (
@@ -558,11 +600,13 @@ export const RegisterPage = () => {
               onClick={() => { }}
               type="primary"
               className="w-full"
-              disabled={isPending}
-              loading={isPending}
+              disabled={isPending || isReadingCv}
+              loading={isPending || isReadingCv}
               darkMode={isDark}
             >
-              {isPending
+              {isReadingCv
+                ? 'Reading CV file...'
+                : isPending
                 ? uploadProgress !== null && uploadProgress < 100
                   ? `Uploading CV (${uploadProgress}%)...`
                   : 'Creating account...'

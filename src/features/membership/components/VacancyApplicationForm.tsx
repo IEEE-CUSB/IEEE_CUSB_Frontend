@@ -9,6 +9,7 @@ import { uploadApplicationFile } from '@/shared/queries/recruitment/recruitment.
 import { toast } from 'react-hot-toast';
 import { InputField, TextArea, Select, Button } from '@ieee-ui/ui';
 import { RecruitmentHelpNote } from '@/shared/components/RecruitmentHelpNote';
+import { makeLocalFileCopy, FileReadError } from '@/shared/utils/localFileCopy';
 
 interface VacancyApplicationFormProps {
   vacancy: Vacancy;
@@ -61,9 +62,23 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
     }
   };
 
-  const handleFileChange = (questionId: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleFileChange = async (questionId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const picked = input.files?.[0];
+    if (!picked) return;
+
+    // Read it into memory first: files picked from Google Drive on Android
+    // otherwise fail mid-upload with "Network Error".
+    let file: File;
+    try {
+      file = await makeLocalFileCopy(picked);
+    } catch (error) {
+      input.value = '';
+      setPendingFiles(prev => { const next = { ...prev }; delete next[questionId]; return next; });
+      handleInputChange(questionId, '');
+      setErrors(prev => ({ ...prev, [questionId]: error instanceof FileReadError ? error.message : 'Could not read this file.' }));
+      return;
+    }
 
     if (file.size > 5 * 1024 * 1024) {
       setErrors(prev => ({ ...prev, [questionId]: 'File size must be less than 5MB' }));
