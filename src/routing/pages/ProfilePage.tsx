@@ -434,7 +434,10 @@ export const ProfilePage = () => {
                     {myApplications.vacancyApplications.length > 0 ? (
                       <ul className="space-y-3">
                         {myApplications.vacancyApplications.map(app => {
-                          const vacancyName = vacanciesData?.find(v => v.id === app.vacancy_id)?.title;
+                          const vacancyName =
+                            app.vacancy?.title ||
+                            vacanciesData?.find(v => v.id === app.vacancy_id)
+                              ?.title;
                           return (
                             <li key={app.id} className="text-sm bg-background rounded-xl p-3 border border-border flex flex-col gap-2 shadow-sm">
                               <div className="flex justify-between items-center w-full">
