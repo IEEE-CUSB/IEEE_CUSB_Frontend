@@ -312,6 +312,7 @@ export const VacancyApplicationsModal = ({
               onClose={() => setMenuOpen(false)}
               User={selectedApplication.user}
               extraDetails={selectedApplication.extra_data}
+              currentApplicationId={selectedApplication.id}
             />
 
             <ApplicationDecisionModal
