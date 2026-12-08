@@ -11,6 +11,7 @@ import {
   clearAuth,
 } from '@/shared/store/slices/authSlice';
 import type { UpdateUserRequest } from '@/shared/types/auth.types';
+import { getPostAuthRedirect } from '@/shared/utils/postAuthRedirect';
 
 /**
  * Hook to get the current authenticated user
@@ -45,6 +46,7 @@ export const useLogin = () => {
 
   return useMutation({
     mutationFn: authApi.login,
+    retry: false,
     onSuccess: data => {
       // Store access token in localStorage (refresh token is httpOnly cookie)
       localStorage.setItem('access_token', data.access_token);
@@ -57,9 +59,17 @@ export const useLogin = () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.AUTH.CURRENT_USER });
 
       toast.success('Login successful! Welcome back.');
-      navigate('/');
+      // Return the user to where they started (e.g. a vacancy form), if any
+      navigate(getPostAuthRedirect() ?? '/', { replace: true });
     },
     onError: (error: any) => {
+      if (
+        error?.response?.data?.code === 'EMAIL_NOT_VERIFIED' &&
+        typeof error?.response?.data?.email === 'string'
+      ) {
+        return;
+      }
+
       const message =
         error?.response?.data?.message || 'Login failed. Please try again.';
       toast.error(message);
@@ -255,6 +265,7 @@ export const useCompleteOAuthProfile = () => {
 export const useSendEmailOTP = () => {
   return useMutation({
     mutationFn: authApi.sendEmailOTP,
+    retry: false,
     onError: (error: any) => {
       const message =
         error?.response?.data?.message ||
@@ -272,7 +283,7 @@ export const useVerifyEmailOTP = (onSuccess?: () => void) => {
   return useMutation({
     mutationFn: authApi.verifyEmailOTP,
     onSuccess: () => {
-      toast.success('Email verified! Please log in.');
+      toast.success('Email verified!');
       onSuccess?.();
     },
     onError: (error: any) => {

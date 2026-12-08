@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { FiAlertCircle, FiMail, FiX } from 'react-icons/fi';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { useSendEmailOTP, useVerifyEmailOTP } from '@/shared/queries/auth';
@@ -9,6 +8,7 @@ import logo from '@/assets/logo.png';
 interface VerifyEmailModalProps {
   email: string;
   onClose: () => void;
+  onVerified?: () => void;
 }
 
 const RESEND_SECONDS = 60;
@@ -26,58 +26,67 @@ function maskEmail(email: string) {
  * Modal shown after registration to prompt the user to enter
  * the 6-digit OTP sent to their email.
  */
-export const VerifyEmailModal = ({ email, onClose }: VerifyEmailModalProps) => {
+export const VerifyEmailModal = ({
+  email,
+  onClose,
+  onVerified,
+}: VerifyEmailModalProps) => {
   const { isDark } = useTheme();
-  const navigate = useNavigate();
   const [otp, setOtp] = useState('');
   const [countdown, setCountdown] = useState(RESEND_SECONDS);
   const [canResend, setCanResend] = useState(false);
 
   const { mutate: sendOTP, isPending: isSending } = useSendEmailOTP();
-  const { mutate: verifyOTP, isPending: isVerifying } = useVerifyEmailOTP(
-    () => navigate('/login'),
+  const { mutate: verifyOTP, isPending: isVerifying } =
+    useVerifyEmailOTP(onVerified);
+
+  const requestOtp = useCallback(
+    (address: string) => {
+      setCanResend(false);
+      sendOTP(
+        { email: address },
+        {
+          onSuccess: () => {
+            setCanResend(false);
+            setCountdown(RESEND_SECONDS);
+          },
+          onError: () => setCanResend(true),
+        },
+      );
+    },
+    [sendOTP],
   );
 
-  // Send OTP as soon as the modal mounts
   useEffect(() => {
-    sendOTP({ email });
-  }, [email]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Countdown timer for resend
-  useEffect(() => {
-    if (countdown <= 0) { setCanResend(true); return; }
+    if (canResend) return;
+    if (countdown <= 0) {
+      setCanResend(true);
+      return;
+    }
     const t = setTimeout(() => setCountdown(c => c - 1), 1000);
     return () => clearTimeout(t);
-  }, [countdown]);
+  }, [canResend, countdown]);
 
   const handleResend = useCallback(() => {
     if (!canResend) return;
     setOtp('');
-    setCanResend(false);
-    setCountdown(RESEND_SECONDS);
-    sendOTP({ email });
-  }, [canResend, email, sendOTP]);
+    requestOtp(email);
+  }, [canResend, email, requestOtp]);
 
   const handleVerify = () => {
     if (otp.length !== 6) return;
     verifyOTP({ email, otp });
   };
 
-  const handleClose = () => {
-    // Account is created — just tell user to verify later via login
-    navigate('/login');
-    onClose();
-  };
-
-  const isPending = isSending || isVerifying;
   const isComplete = otp.length === 6;
+  const maskedEmail = maskEmail(email);
 
   return (
     <>
       {/* Backdrop */}
       <div
         className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center px-4"
-        onClick={e => { if (e.target === e.currentTarget) handleClose(); }}
+        onClick={e => { if (e.target === e.currentTarget) onClose(); }}
       >
         {/* Modal card */}
         <div
@@ -92,7 +101,7 @@ export const VerifyEmailModal = ({ email, onClose }: VerifyEmailModalProps) => {
         >
           {/* Close button */}
           <button
-            onClick={handleClose}
+            onClick={onClose}
             className={`
               absolute top-4 right-4 p-2 rounded-lg transition-colors
               ${isDark ? 'text-gray-400 hover:bg-gray-800 hover:text-white' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-600'}
@@ -121,11 +130,11 @@ export const VerifyEmailModal = ({ email, onClose }: VerifyEmailModalProps) => {
               Verify your email
             </h2>
             <p className={`text-sm leading-relaxed ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-              We sent a 6-digit code to{' '}
+              Enter the 6-digit code sent to{' '}
               <span className={`font-semibold ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
-                {maskEmail(email)}
-              </span>
-              . Enter it below to activate your account.
+                {maskedEmail}
+              </span>{' '}
+              to verify your account.
             </p>
           </div>
 
@@ -134,7 +143,7 @@ export const VerifyEmailModal = ({ email, onClose }: VerifyEmailModalProps) => {
             <OtpInput
               value={otp}
               onChange={setOtp}
-              disabled={isPending}
+              disabled={isVerifying}
               isDark={isDark}
             />
           </div>
@@ -142,10 +151,10 @@ export const VerifyEmailModal = ({ email, onClose }: VerifyEmailModalProps) => {
           {/* Verify button */}
           <button
             onClick={handleVerify}
-            disabled={!isComplete || isPending}
+            disabled={!isComplete || isVerifying}
             className={`
               w-full py-3 px-4 rounded-xl font-semibold text-base transition-all duration-200
-              ${isComplete && !isPending
+              ${isComplete && !isVerifying
                 ? 'bg-primary text-white hover:bg-primary/90 shadow-md hover:shadow-lg active:scale-[0.98]'
                 : isDark
                   ? 'bg-gray-800 text-gray-500 cursor-not-allowed'
@@ -156,7 +165,6 @@ export const VerifyEmailModal = ({ email, onClose }: VerifyEmailModalProps) => {
             {isVerifying ? 'Verifying…' : 'Verify Email'}
           </button>
 
-          {/* Resend */}
           <div className="mt-5 text-center">
             {canResend ? (
               <button
@@ -170,7 +178,8 @@ export const VerifyEmailModal = ({ email, onClose }: VerifyEmailModalProps) => {
               <p className={`text-sm ${isDark ? 'text-gray-500' : 'text-gray-400'}`}>
                 Resend in{' '}
                 <span className={`font-semibold tabular-nums ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>
-                  {String(Math.floor(countdown / 60)).padStart(2, '0')}:{String(countdown % 60).padStart(2, '0')}
+                  {String(Math.floor(countdown / 60)).padStart(2, '0')}:
+                  {String(countdown % 60).padStart(2, '0')}
                 </span>
               </p>
             )}
@@ -195,7 +204,7 @@ export const VerifyEmailModal = ({ email, onClose }: VerifyEmailModalProps) => {
 
           {/* Hint */}
           <p className={`mt-5 text-xs text-center leading-relaxed ${isDark ? 'text-gray-600' : 'text-gray-400'}`}>
-            You can also verify later from the login page.
+            If you do not receive the code or it expires, use Resend code when it becomes available.
           </p>
         </div>
       </div>

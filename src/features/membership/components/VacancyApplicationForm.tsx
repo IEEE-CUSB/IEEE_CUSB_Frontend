@@ -1,5 +1,7 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { uuidToShortId } from '@/shared/utils/helpers';
+import { savePostAuthRedirect, clearPostAuthRedirect } from '@/shared/utils/postAuthRedirect';
 import { useAppSelector } from '@/shared/store/hooks';
 import { Vacancy } from '@/shared/types/recruitment.types';
 import { useApplyToVacancy } from '@/shared/queries/recruitment';
@@ -7,6 +9,7 @@ import { uploadApplicationFile } from '@/shared/queries/recruitment/recruitment.
 import { toast } from 'react-hot-toast';
 import { InputField, TextArea, Select, Button } from '@ieee-ui/ui';
 import { RecruitmentHelpNote } from '@/shared/components/RecruitmentHelpNote';
+import { makeLocalFileCopy, FileReadError } from '@/shared/utils/localFileCopy';
 
 interface VacancyApplicationFormProps {
   vacancy: Vacancy;
@@ -29,6 +32,18 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
 
   const applyMutation = useApplyToVacancy();
 
+  // Once the user is back here logged in, the saved return path has done its job
+  useEffect(() => {
+    if (isAuthenticated) clearPostAuthRedirect();
+  }, [isAuthenticated]);
+
+  // Remember this vacancy's page so login / registration brings the user back
+  // to its application form (works from the details page and the apply modal)
+  const goToAuth = (path: '/login' | '/register') => {
+    savePostAuthRedirect(`/v/${uuidToShortId(vacancy.id)}`);
+    navigate(path);
+  };
+
   const sortedQuestions = useMemo(() => {
     if (!vacancy?.questions) return [];
     return [...vacancy.questions].sort(
@@ -47,9 +62,23 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
     }
   };
 
-  const handleFileChange = (questionId: string, e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleFileChange = async (questionId: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const picked = input.files?.[0];
+    if (!picked) return;
+
+    // Read it into memory first: files picked from Google Drive on Android
+    // otherwise fail mid-upload with "Network Error".
+    let file: File;
+    try {
+      file = await makeLocalFileCopy(picked);
+    } catch (error) {
+      input.value = '';
+      setPendingFiles(prev => { const next = { ...prev }; delete next[questionId]; return next; });
+      handleInputChange(questionId, '');
+      setErrors(prev => ({ ...prev, [questionId]: error instanceof FileReadError ? error.message : 'Could not read this file.' }));
+      return;
+    }
 
     if (file.size > 5 * 1024 * 1024) {
       setErrors(prev => ({ ...prev, [questionId]: 'File size must be less than 5MB' }));
@@ -130,8 +159,11 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
     return (
       <div className={`text-center p-8 rounded-xl border ${isDark ? 'border-gray-700 bg-gray-900/50' : 'border-gray-200 bg-gray-50'}`}>
         <h4 className={`text-base font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Sign in to Apply</h4>
-        <p className={`text-sm mb-4 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>You must be logged in to apply for vacancies.</p>
-        <Button buttonText="Login / Register" onClick={() => navigate('/login')} type="primary" darkMode={isDark} />
+        <p className={`text-sm mb-4 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>You must be logged in to apply for vacancies. We'll bring you right back here afterwards.</p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button buttonText="Create Account" onClick={() => goToAuth('/register')} type="primary" width="fit" darkMode={isDark} />
+          <Button buttonText="Login" onClick={() => goToAuth('/login')} type="basic" width="fit" darkMode={isDark} />
+        </div>
       </div>
     );
   }

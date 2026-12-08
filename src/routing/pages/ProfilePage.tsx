@@ -31,6 +31,7 @@ import { useGetVacancies } from '@/shared/queries/recruitment';
 import FacultyList from '@/constants/facultyList';
 import { getDepartmentsForFaculty } from '@/constants/departmentList';
 import toast from 'react-hot-toast';
+import { makeLocalFileCopy, FileReadError } from '@/shared/utils/localFileCopy';
 
 const formatValue = (value: string | number | boolean | null | undefined) => {
   if (value === null || value === undefined || value === '')
@@ -145,12 +146,24 @@ export const ProfilePage = () => {
     }
   };
 
-  const handleCvUpload = (event: ChangeEvent<HTMLInputElement>) => {
+  const [isReadingCv, setIsReadingCv] = useState(false);
+
+  const handleCvUpload = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
 
-    uploadCvMutation.mutate(file);
+    // Read it into memory first: files picked from Google Drive on Android
+    // otherwise fail mid-upload with "Network Error".
+    setIsReadingCv(true);
+    try {
+      const localCopy = await makeLocalFileCopy(file);
+      uploadCvMutation.mutate(localCopy);
+    } catch (error) {
+      toast.error(error instanceof FileReadError ? error.message : 'Could not read this file.', { duration: 8000 });
+    } finally {
+      setIsReadingCv(false);
+    }
   };
 
   if (isLoading) {
@@ -585,13 +598,13 @@ export const ProfilePage = () => {
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition disabled:opacity-70">
-                      {uploadCvMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                      {uploadCvMutation.isPending || isReadingCv ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
                       {hasCv ? 'Replace CV' : 'Upload CV'}
                       <input
                         type="file"
                         accept="application/pdf,.pdf"
                         onChange={handleCvUpload}
-                        disabled={uploadCvMutation.isPending}
+                        disabled={uploadCvMutation.isPending || isReadingCv}
                         className="sr-only"
                       />
                     </label>

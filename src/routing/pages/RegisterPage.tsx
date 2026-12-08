@@ -1,10 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FiArrowLeft } from 'react-icons/fi';
 import { registerSchema } from '@/features/auth/schemas';
-import { useRegister } from '@/shared/queries/auth';
+import { useLogin, useRegister, useSendEmailOTP } from '@/shared/queries/auth';
 import { Button, InputField, PasswordField, Select } from '@ieee-ui/ui';
 import UniversityList from '@/constants/universityList';
 import FacultyList from '@/constants/facultyList';
@@ -12,6 +12,7 @@ import { getDepartmentsForFaculty } from '@/constants/departmentList';
 import logo from '@/assets/logo.png';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { VerifyEmailModal } from '@/features/auth/components/VerifyEmailModal';
+import { makeLocalFileCopy, FileReadError } from '@/shared/utils/localFileCopy';
 
 /**
  * Register Page Component
@@ -19,13 +20,37 @@ import { VerifyEmailModal } from '@/features/auth/components/VerifyEmailModal';
  */
 export const RegisterPage = () => {
   const { isDark } = useTheme();
+  const navigate = useNavigate();
   const [verifyEmail, setVerifyEmail] = useState<string | null>(null);
+  const [pendingVerificationEmail, setPendingVerificationEmail] = useState<string | null>(null);
+  const [otpSendFailed, setOtpSendFailed] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  // Credentials kept in memory only, so we can sign the user in right after
+  // they verify their email (and send them back to where they started).
+  const credentialsRef = useRef<{ identifier: string; password: string } | null>(null);
+  const { mutate: login } = useLogin();
+  const { mutate: sendOTP, isPending: isSendingOTP } = useSendEmailOTP();
+
+  const requestVerificationCode = (email: string) => {
+    setOtpSendFailed(false);
+    sendOTP(
+      { email },
+      {
+        onSuccess: () => {
+          setVerifyEmail(email);
+        },
+        onError: () => {
+          setOtpSendFailed(true);
+        },
+      },
+    );
+  };
 
   const { mutate: register, isPending } = useRegister(
     email => {
       setUploadProgress(null);
-      setVerifyEmail(email);
+      setPendingVerificationEmail(email);
+      requestVerificationCode(email);
     },
     percent => {
       setUploadProgress(percent);
@@ -36,6 +61,8 @@ export const RegisterPage = () => {
     register: registerField,
     handleSubmit,
     watch,
+    setValue,
+    setError,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(registerSchema),
@@ -73,8 +100,38 @@ export const RegisterPage = () => {
   const selectedCvFile = getSelectedFile(cvFile);
   const cvFileName = selectedCvFile?.name ?? '';
 
-  const onSubmit = (data: any) => {
+  // Read the CV into memory as soon as it is picked. Files chosen from
+  // Google Drive on Android otherwise fail mid-upload with "Network Error".
+  const cvCopyRef = useRef<File | null>(null);
+  const [isReadingCv, setIsReadingCv] = useState(false);
+  const { onChange: onCvFieldChange, ...cvField } = registerField('cv');
+
+  const rejectCv = (input: HTMLInputElement | null, message: string) => {
+    cvCopyRef.current = null;
+    if (input) input.value = '';
+    setValue('cv', null);
+    setError('cv', { type: 'manual', message });
+  };
+
+  const handleCvChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    await onCvFieldChange(event);
+    cvCopyRef.current = null;
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    setIsReadingCv(true);
+    try {
+      cvCopyRef.current = await makeLocalFileCopy(file);
+    } catch (error) {
+      rejectCv(input, error instanceof FileReadError ? error.message : 'Could not read this file.');
+    } finally {
+      setIsReadingCv(false);
+    }
+  };
+
+  const onSubmit = async (data: any) => {
     const { major, cv, ...rest } = data;
+    credentialsRef.current = { identifier: rest.email, password: rest.password };
     const formData = new FormData();
     formData.append('email', rest.email);
     formData.append('username', rest.username);
@@ -92,7 +149,16 @@ export const RegisterPage = () => {
     // CV is optional — only append if a valid PDF file was selected
     const cvFile = getSelectedFile(cv);
     if (cvFile) {
-      formData.append('cv', cvFile);
+      let cvToSend = cvCopyRef.current;
+      if (!cvToSend) {
+        try {
+          cvToSend = await makeLocalFileCopy(cvFile);
+        } catch (error) {
+          rejectCv(null, error instanceof FileReadError ? error.message : 'Could not read this file.');
+          return;
+        }
+      }
+      formData.append('cv', cvToSend);
       setUploadProgress(0);
     } else {
       setUploadProgress(null);
@@ -408,9 +474,10 @@ export const RegisterPage = () => {
                   id="cv"
                   type="file"
                   accept=".pdf,application/pdf"
-                  disabled={isPending}
+                  disabled={isPending || isReadingCv}
                   className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
-                  {...registerField('cv')}
+                  {...cvField}
+                  onChange={handleCvChange}
                 />
                 <div className="flex flex-col items-center justify-center space-y-2 text-center pointer-events-none">
                   {cvFileName ? (
@@ -533,11 +600,13 @@ export const RegisterPage = () => {
               onClick={() => { }}
               type="primary"
               className="w-full"
-              disabled={isPending}
-              loading={isPending}
+              disabled={isPending || isReadingCv}
+              loading={isPending || isReadingCv}
               darkMode={isDark}
             >
-              {isPending
+              {isReadingCv
+                ? 'Reading CV file...'
+                : isPending
                 ? uploadProgress !== null && uploadProgress < 100
                   ? `Uploading CV (${uploadProgress}%)...`
                   : 'Creating account...'
@@ -557,14 +626,77 @@ export const RegisterPage = () => {
               Sign in
             </Link>
           </p>
+
+          {pendingVerificationEmail && otpSendFailed && !verifyEmail && (
+            <Button
+              htmlType="button"
+              onClick={() =>
+                requestVerificationCode(pendingVerificationEmail)
+              }
+              type="primary"
+              className="mt-4 w-full"
+              disabled={isSendingOTP}
+              darkMode={isDark}
+            >
+              Retry sending verification code
+            </Button>
+          )}
         </div>
       </div>
+
+      {isSendingOTP && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sending-verification-title"
+        >
+          <div
+            className={`w-full max-w-sm rounded-2xl p-8 text-center shadow-2xl ${
+              isDark
+                ? 'border border-gray-800 bg-gray-900'
+                : 'border border-gray-100 bg-white'
+            }`}
+          >
+            <div
+              className="mx-auto mb-5 h-10 w-10 animate-spin rounded-full border-4 border-primary/30 border-t-primary"
+              aria-hidden="true"
+            />
+            <h2
+              id="sending-verification-title"
+              className={`text-lg font-semibold ${
+                isDark ? 'text-white' : 'text-gray-900'
+              }`}
+            >
+              Sending verification code
+            </h2>
+            <p className={`mt-2 text-sm ${
+              isDark ? 'text-gray-400' : 'text-gray-500'
+            }`}>
+              Please wait while we send a code to your email.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Email verification modal — shown after successful registration */}
       {verifyEmail && (
         <VerifyEmailModal
           email={verifyEmail}
-          onClose={() => setVerifyEmail(null)}
+          onClose={() => {
+            setVerifyEmail(null);
+            navigate('/login');
+          }}
+          onVerified={() => {
+            setPendingVerificationEmail(null);
+            setVerifyEmail(null);
+            // Sign in straight away; useLogin then returns the user to the page
+            // they came from (e.g. a vacancy form). Fall back to /login if needed.
+            const creds = credentialsRef.current;
+            credentialsRef.current = null;
+            if (creds) login(creds, { onError: () => navigate('/login') });
+            else navigate('/login');
+          }}
         />
       )}
     </div>
