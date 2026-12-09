@@ -9,7 +9,8 @@ interface SEOProps {
     noIndex?: boolean;
 }
 
-const SITE_NAME = 'IEEE CUSB';
+const SITE_NAME = 'IEEE CUSB - Cairo University Student Branch';
+const DEFAULT_TITLE = `${SITE_NAME} | Advancing Technology for Humanity`;
 const BASE_URL = import.meta.env.VITE_SITE_URL || 'https://ieeecusb.org';
 
 export function SEO({
@@ -22,7 +23,7 @@ export function SEO({
 }: SEOProps) {
     const { pathname } = useLocation();
 
-    const fullTitle = title === SITE_NAME ? title : `${title} | ${SITE_NAME}`;
+    const fullTitle = !title || title === 'IEEE CUSB' ? DEFAULT_TITLE : `${title} | IEEE CUSB`;
     const cleanPath = pathname === '/' ? '' : pathname.replace(/\/$/, '');
     const resolvedCanonical = canonical || `${BASE_URL}${cleanPath}`;
     const resolvedImage = image.startsWith('http')
