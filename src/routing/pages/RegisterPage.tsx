@@ -96,15 +96,15 @@ export const RegisterPage = () => {
       {/* Animated Gradient Background */}
       <div
         className={`absolute inset-0 bg-linear-to-br transition-colors duration-500 ${isDark
-          ? 'from-gray-900 via-blue-900 to-gray-900'
-          : 'from-blue-50 via-purple-50 to-pink-50'
-          } animate-gradient-xy`}
+            ? 'from-gray-900 via-blue-900 to-gray-900'
+            : 'from-blue-50 via-purple-50 to-pink-50'
+        } animate-gradient-xy`}
       >
         <div
           className={`absolute inset-0 ${isDark
-            ? 'bg-[radial-gradient(circle_at_50%_50%,rgba(0,10,50,0.5),rgba(0,0,0,0))]'
-            : 'bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.1),rgba(255,255,255,0))]'
-            }`}
+              ? 'bg-[radial-gradient(circle_at_50%_50%,rgba(0,10,50,0.5),rgba(0,0,0,0))]'
+              : 'bg-[radial-gradient(circle_at_50%_50%,rgba(120,119,198,0.1),rgba(255,255,255,0))]'
+          }`}
         />
       </div>
 
@@ -376,7 +376,7 @@ export const RegisterPage = () => {
                   Upload CV (PDF)
                 </label>
                 <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${
-                  isDark ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500'
+                    isDark ? 'bg-gray-700 text-gray-400' : 'bg-gray-100 text-gray-500'
                 }`}>
                   Optional
                 </span>
@@ -411,7 +411,7 @@ export const RegisterPage = () => {
                       </div>
                       <span className={`text-sm font-semibold max-w-xs truncate ${isDark ? 'text-gray-200' : 'text-gray-700'}`}>
                         {cvFileName}
-                      </span>
+                    </span>
                       <span className="text-xs text-green-500 font-medium">PDF ready to upload</span>
                       <span className="text-xs text-gray-400">Click to replace</span>
                     </>
@@ -445,10 +445,10 @@ export const RegisterPage = () => {
             </div>
 
             {/* Password Requirements - Live Validation */}
-            <div
-              className={`rounded-lg p-4 transition-colors duration-300 ${isDark ? 'bg-blue-900/20' : 'bg-blue-50'}`}
+            <div 
+                className={`rounded-lg p-4 transition-colors duration-300 ${isDark ? 'bg-blue-900/20' : 'bg-blue-50'}`}
             >
-              <p
+              <p 
                 className={`text-xs font-medium mb-2 transition-colors duration-300 ${isDark ? 'text-blue-200' : 'text-blue-800'}`}
               >
                 Password must contain:
