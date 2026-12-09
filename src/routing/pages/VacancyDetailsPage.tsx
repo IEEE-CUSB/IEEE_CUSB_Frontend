@@ -2,7 +2,13 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useVacancyById } from '@/shared/queries/recruitment/recruitment.queries';
 import { useTheme } from '@/shared/hooks/useTheme';
-import { HiBriefcase, HiArrowLeft, HiOutlineShare, HiCheck, HiXCircle } from 'react-icons/hi';
+import {
+    HiBriefcase,
+    HiArrowLeft,
+    HiOutlineShare,
+    HiCheck,
+    HiXCircle,
+} from 'react-icons/hi';
 import { Button } from '@ieee-ui/ui';
 import { Loader } from '@ieee-ui/ui';
 import { motion } from 'framer-motion';

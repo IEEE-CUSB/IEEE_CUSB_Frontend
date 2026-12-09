@@ -1,25 +1,25 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  AlertCircle,
-  BadgeCheck,
-  Building2,
-  Download,
-  FileText,
-  GraduationCap,
-  Loader2,
-  Mail,
-  Pencil,
-  Phone,
-  Trash2,
-  Upload,
-  UserCircle2,
-  Users,
-  X,
+    AlertCircle,
+    BadgeCheck,
+    Building2,
+    Download,
+    FileText,
+    GraduationCap,
+    Loader2,
+    Mail,
+    Pencil,
+    Phone,
+    Trash2,
+    Upload,
+    UserCircle2,
+    Users,
+    X,
 } from 'lucide-react';
 import {
-  useCurrentUser,
-  useUpdateUser,
+    useCurrentUser,
+    useUpdateUser,
 } from '@/shared/queries/auth/auth.queries';
 import { motion } from 'framer-motion';
 import { HiArrowLeft } from 'react-icons/hi2';
@@ -39,186 +39,168 @@ import toast from 'react-hot-toast';
 import { SEO } from '@/SEO';
 
 const formatValue = (value: string | number | boolean | null | undefined) => {
-  if (value === null || value === undefined || value === '')
-    return 'Not provided';
-  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-  return String(value);
+    if (value === null || value === undefined || value === '')
+        return 'Not provided';
+    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+    return String(value);
 };
 
 const getStatusBadgeClass = (status?: string): string => {
-  const normalized = status?.toLowerCase().trim();
-  switch (normalized) {
-    case 'accepted':
-      return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
-    case 'attended':
-      return 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20';
-    case 'registered':
-      return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20';
-    case 'pending':
-      return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
-    case 'waitlisted':
-      return 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/20';
-    case 'rejected':
-      return 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20';
-    case 'cancelled':
-      return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
-    default:
-      return 'bg-muted text-muted-foreground border-border';
-  }
+    const normalized = status?.toLowerCase().trim();
+    switch (normalized) {
+        case 'accepted':
+            return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+        case 'attended':
+            return 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20';
+        case 'registered':
+            return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20';
+        case 'pending':
+            return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+        case 'waitlisted':
+            return 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/20';
+        case 'rejected':
+            return 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20';
+        case 'cancelled':
+            return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
+        default:
+            return 'bg-muted text-muted-foreground border-border';
+    }
 };
 
 export const ProfilePage = () => {
-  const navigate = useNavigate();
-  const { data: user, isLoading, error } = useCurrentUser();
-  const updateUserMutation = useUpdateUser();
-  const uploadCvMutation = useUploadCv();
-  const deleteCvMutation = useDeleteCv();
-  const { data: myApplications, isLoading: isLoadingApplications } =
-    useGetUserApplications();
+    const navigate = useNavigate();
+    const { data: user, isLoading, error } = useCurrentUser();
+    const updateUserMutation = useUpdateUser();
+    const uploadCvMutation = useUploadCv();
+    const deleteCvMutation = useDeleteCv();
+    const { data: myApplications, isLoading: isLoadingApplications } =
+        useGetUserApplications();
 
-  const { data: eventsData } = useEvents({ page: 1, limit: 1000 });
-  const { data: workshopsData } = useWorkshops({ page: 1, limit: 1000 });
-  const { data: vacanciesData } = useGetVacancies();
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [cvLoading, setCvLoading] = useState<'view' | 'download' | null>(null);
-  const [formData, setFormData] = useState({
-    name: '',
-    bio: '',
-    phone: '',
-    faculty: '',
-    university: '',
-    academic_year: 1,
-    major: '',
-  });
-
-  const resetForm = () => {
-    if (!user) return;
-
-    setFormData({
-      name: user.name || '',
-      bio: user.bio || '',
-      phone: user.phone || '',
-      faculty: user.faculty || '',
-      university: user.university || '',
-      academic_year: user.academic_year || 1,
-      major: user.major || '',
-    });
-  };
-
-  const handleInputChange = (
-    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
-  ) => {
-    const { name, value } = event.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: name === 'academic_year' ? Number(value) : value,
-    }));
-  };
-
-  const availableDepartments = getDepartmentsForFaculty(formData.faculty);
-
-  const handleSubmit = (event: FormEvent) => {
-    event.preventDefault();
-
-    if (!user) return;
-
-    updateUserMutation.mutate({
-      id: user.id,
-      data: {
-        ...formData,
-        academic_year: Number(formData.academic_year),
-      },
-    });
-    setIsEditModalOpen(false);
-  };
-
-  const hasCv = Boolean(user?.cv_file_key || user?.cv_url);
-
-  const handleCvDownload = async (action: 'view' | 'download') => {
-    if (!user || !hasCv) return;
-
-    setCvLoading(action);
-    try {
-      if (action === 'view') {
-        await usersApi.viewMyCv();
-      } else {
-        await usersApi.downloadMyCv(`${user.name.replace(/\s+/g, '_')}_CV.pdf`);
-      }
-    } catch {
-      toast.error(`Failed to ${action} CV. Please try again.`);
-    } finally {
-      setCvLoading(null);
-    }
-  };
-
-  const handleCvUpload = (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-
-    uploadCvMutation.mutate(file);
-  };
-
-  if (isLoading) {
-    return (
-      <div className="min-h-screen bg-background py-8 md:py-16">
-        <div className="mx-auto flex max-w-6xl items-center justify-center rounded-3xl border border-border bg-card px-6 py-16 shadow-sm">
-          <div className="flex items-center gap-3 text-muted-foreground">
-            <Loader2 className="h-5 w-5 animate-spin" />
-            <span>Loading your profile...</span>
-          </div>
-        </div>
-      </div>
+    const { data: eventsData } = useEvents({ page: 1, limit: 1000 });
+    const { data: workshopsData } = useWorkshops({ page: 1, limit: 1000 });
+    const { data: vacanciesData } = useGetVacancies();
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [cvLoading, setCvLoading] = useState<'view' | 'download' | null>(
+        null
     );
-  }
+    const [formData, setFormData] = useState({
+        name: '',
+        bio: '',
+        phone: '',
+        faculty: '',
+        university: '',
+        academic_year: 1,
+        major: '',
+    });
 
-  if (error || !user) {
-    const message =
-      error &&
-      typeof error === 'object' &&
-      'response' in error &&
-      error.response &&
-      typeof error.response === 'object' &&
-      'status' in error.response &&
-      error.response.status === 401
-        ? 'Your session has expired. Please log in again.'
-        : 'Unable to load your profile right now. Please try again later.';
+    const resetForm = () => {
+        if (!user) return;
 
-    if (
-      error &&
-      typeof error === 'object' &&
-      'response' in error &&
-      error.response &&
-      typeof error.response === 'object' &&
-      'status' in error.response &&
-      error.response.status === 401
-    ) {
-      navigate('/login', { replace: true });
+        setFormData({
+            name: user.name || '',
+            bio: user.bio || '',
+            phone: user.phone || '',
+            faculty: user.faculty || '',
+            university: user.university || '',
+            academic_year: user.academic_year || 1,
+            major: user.major || '',
+        });
+    };
+
+    const handleInputChange = (
+        event: ChangeEvent<
+            HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+        >
+    ) => {
+        const { name, value } = event.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: name === 'academic_year' ? Number(value) : value,
+        }));
+    };
+
+    const availableDepartments = getDepartmentsForFaculty(formData.faculty);
+
+    const handleSubmit = (event: FormEvent) => {
+        event.preventDefault();
+
+        if (!user) return;
+
+        updateUserMutation.mutate({
+            id: user.id,
+            data: {
+                ...formData,
+                academic_year: Number(formData.academic_year),
+            },
+        });
+        setIsEditModalOpen(false);
+    };
+
+    const hasCv = Boolean(user?.cv_file_key || user?.cv_url);
+
+    const handleCvDownload = async (action: 'view' | 'download') => {
+        if (!user || !hasCv) return;
+
+        setCvLoading(action);
+        try {
+            if (action === 'view') {
+                await usersApi.viewMyCv();
+            } else {
+                await usersApi.downloadMyCv(
+                    `${user.name.replace(/\s+/g, '_')}_CV.pdf`
+                );
+            }
+        } catch {
+            toast.error(`Failed to ${action} CV. Please try again.`);
+        } finally {
+            setCvLoading(null);
+        }
+    };
+
+    const handleCvUpload = (event: ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        event.target.value = '';
+        if (!file) return;
+
+        uploadCvMutation.mutate(file);
+    };
+
+    if (isLoading) {
+        return (
+            <div className="min-h-screen bg-background py-8 md:py-16">
+                <div className="mx-auto flex max-w-6xl items-center justify-center rounded-3xl border border-border bg-card px-6 py-16 shadow-sm">
+                    <div className="flex items-center gap-3 text-muted-foreground">
+                        <Loader2 className="h-5 w-5 animate-spin" />
+                        <span>Loading your profile...</span>
+                    </div>
+                </div>
+            </div>
+        );
     }
 
-    return (
-      <div className="min-h-screen bg-background py-8 md:py-16">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-center rounded-3xl border border-border bg-card px-6 py-16 text-center shadow-sm">
-          <AlertCircle className="mb-4 h-10 w-10 text-destructive" />
-          <h1 className="text-2xl font-semibold text-foreground">
-            Profile unavailable
-          </h1>
-          <p className="mt-2 max-w-md text-sm text-muted-foreground">
-            {message}
-          </p>
-        </div>
-      </div>
-    );
-  }
+    if (error || !user) {
+        const message =
+            error &&
+            typeof error === 'object' &&
+            'response' in error &&
+            error.response &&
+            typeof error.response === 'object' &&
+            'status' in error.response &&
+            error.response.status === 401
+                ? 'Your session has expired. Please log in again.'
+                : 'Unable to load your profile right now. Please try again later.';
 
-  const initials =
-    user.name
-      ?.split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(part => part[0])
-      .join('')
-      .toUpperCase() || 'U';
+        if (
+            error &&
+            typeof error === 'object' &&
+            'response' in error &&
+            error.response &&
+            typeof error.response === 'object' &&
+            'status' in error.response &&
+            error.response.status === 401
+        ) {
+            navigate('/login', { replace: true });
+        }
 
   const profileDetails = [
     { label: 'Email', value: user.email, icon: Mail },

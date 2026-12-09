@@ -20,6 +20,7 @@ export const LoginPage = () => {
     const { mutate: login, isPending } = useLogin();
 
     const {
+<<<<<<< HEAD
 
         register,
         handleSubmit,
@@ -32,6 +33,19 @@ export const LoginPage = () => {
         login(data);
     };
 
+=======
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = useForm<LoginFormData>({
+        resolver: zodResolver(loginSchema),
+    });
+
+    const onSubmit = (data: LoginFormData) => {
+        login(data);
+    };
+
+>>>>>>> 2afe608feddf0f95ac630ff555267993a67f8145
     return (
         <>
             <SEO title="Login" description="..." noIndex={true} />
@@ -76,7 +90,14 @@ export const LoginPage = () => {
                         {/* Logo (Always visible) */}
                         <div className="text-center mb-8">
                             <div className="flex justify-center mb-4">
+<<<<<<< HEAD
                                 <Link to="/" className="inline-block hover:scale-105 transition-transform duration-300">
+=======
+                                <Link
+                                    to="/"
+                                    className="inline-block hover:scale-105 transition-transform duration-300"
+                                >
+>>>>>>> 2afe608feddf0f95ac630ff555267993a67f8145
                                     <img
                                         src={logo}
                                         alt="IEEE CUSB Logo"
@@ -104,7 +125,14 @@ export const LoginPage = () => {
                         {!showForgotPwd ? (
                             <>
                                 {/* Login Form */}
+<<<<<<< HEAD
                                 <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+=======
+                                <form
+                                    onSubmit={handleSubmit(onSubmit)}
+                                    className="space-y-6"
+                                >
+>>>>>>> 2afe608feddf0f95ac630ff555267993a67f8145
                                     {/* Email/Username Field */}
                                     <div>
                                         <label
