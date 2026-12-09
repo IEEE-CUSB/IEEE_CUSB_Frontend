@@ -20,18 +20,17 @@ async function getDynamicRoutes() {
     if (!apiUrl) return [];
 
     try {
-        // Uncomment and adjust endpoints once ready:
-        // const [eventsRes, workshopsRes] = await Promise.all([
-        //   fetch(`${apiUrl}/events`),
-        //   fetch(`${apiUrl}/workshops`),
-        // ]);
-        // const events = await eventsRes.json();
-        // const workshops = await workshopsRes.json();
-        //
-        // return [
-        //   ...events.map((e) => ({ path: `/events/${e.id}`, priority: '0.7', changefreq: 'weekly' })),
-        //   ...workshops.map((w) => ({ path: `/workshops/${w.id}`, priority: '0.7', changefreq: 'weekly' })),
-        // ];
+        const [eventsRes, workshopsRes] = await Promise.all([
+          fetch(`${apiUrl}/events`),
+          fetch(`${apiUrl}/workshops`),
+        ]);
+        const events = await eventsRes.json();
+        const workshops = await workshopsRes.json();
+        
+        return [
+          ...events.map((e) => ({ path: `/events/${e.id}`, priority: '0.7', changefreq: 'weekly' })),
+          ...workshops.map((w) => ({ path: `/workshops/${w.id}`, priority: '0.7', changefreq: 'weekly' })),
+        ];
         return [];
     } catch (error) {
         console.warn('⚠️ Skipping dynamic sitemap routes:', error.message);
