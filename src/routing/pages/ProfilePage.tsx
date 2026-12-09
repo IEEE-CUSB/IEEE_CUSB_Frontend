@@ -36,7 +36,7 @@ import { useGetVacancies } from '@/shared/queries/recruitment';
 import FacultyList from '@/constants/facultyList';
 import { getDepartmentsForFaculty } from '@/constants/departmentList';
 import toast from 'react-hot-toast';
-import { SEO } from '@/SEO';
+import { SEO } from '@/shared/components/SEO';
 
 const formatValue = (value: string | number | boolean | null | undefined) => {
     if (value === null || value === undefined || value === '')

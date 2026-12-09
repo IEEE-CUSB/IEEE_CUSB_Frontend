@@ -9,7 +9,7 @@ import { EventDetailsContent } from './EventDetailsContent';
 import { EventGallery } from './EventGallery';
 import { useEvent } from '@/shared/queries/events';
 import type { Event } from '@/shared/types/events.types';
-import { SEO } from '@/SEO';
+import { SEO } from '@/shared/components/SEO';
 import { formatMetaDescription } from '@/lib/utils';
 
 const FALLBACK_IMAGE =

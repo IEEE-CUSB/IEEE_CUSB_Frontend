@@ -10,7 +10,7 @@ import { useBoard } from '@/shared/queries/board';
 import { useCategories, useCommittees } from '@/shared/queries/committees';
 import type { Committee } from '@/shared/types/committees.types';
 import Lenis from 'lenis';
-import { SEO } from '@/SEO';
+import { SEO } from '@/shared/components/SEO';
 
 export const CommitteesPage = () => {
     const [selectedCommitteeId, setSelectedCommitteeId] = useState<

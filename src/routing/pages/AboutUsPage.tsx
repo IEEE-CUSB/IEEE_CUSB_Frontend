@@ -9,33 +9,33 @@ import { TrophiesAwardsSection } from '@/features/about-us/components/TrophiesAw
 import { JoinLegacyCTA } from '@/features/about-us/components/JoinLegacyCTA';
 
 import { useTheme } from '@/shared/hooks/useTheme';
-import { SEO } from '@/SEO';
+import { SEO } from '@/shared/components/SEO';
 
 export const AboutUsPage = () => {
-    const { isDark } = useTheme();
+  const { isDark } = useTheme();
 
-    useEffect(() => {
-        const cleanup = initSmoothScroll();
-        return cleanup;
-    }, []);
+  useEffect(() => {
+    const cleanup = initSmoothScroll();
+    return cleanup;
+  }, []);
 
-    return (
-        <>
-            <SEO
-                title="About Us"
-                description="Learn about IEEE Cairo University Student Branch's mission, vision, history, and student leadership."
-            />
-            <div className="bg-background">
-                <AboutUsHeroSection darkMode={isDark} />
-                <AboutIEEESection darkMode={isDark} />
-                <VisionMissionSection darkMode={isDark} />
-                <CounselorSection darkMode={isDark} />
-                <LegacyTimelineSection darkMode={isDark} />
-                <TrophiesAwardsSection darkMode={isDark} />
-                <JoinLegacyCTA darkMode={isDark} />
-            </div>
-        </>
-    );
+  return (
+    <>
+      <SEO
+        title="About Us"
+        description="Learn about IEEE Cairo University Student Branch's mission, vision, history, and student leadership."
+      />
+      <div className="bg-background">
+        <AboutUsHeroSection darkMode={isDark} />
+        <AboutIEEESection darkMode={isDark} />
+        <VisionMissionSection darkMode={isDark} />
+        <CounselorSection darkMode={isDark} />
+        <LegacyTimelineSection darkMode={isDark} />
+        <TrophiesAwardsSection darkMode={isDark} />
+        <JoinLegacyCTA darkMode={isDark} />
+      </div>
+    </>
+  );
 };
 
 export default AboutUsPage;

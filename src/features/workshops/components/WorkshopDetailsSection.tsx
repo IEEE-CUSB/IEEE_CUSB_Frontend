@@ -9,7 +9,7 @@ import { WorkshopDetailsContent } from './WorkshopDetailsContent';
 import { WorkshopGallery } from './WorkshopGallery';
 import { WorkshopDetailsSidebar } from './WorkshopDetailsSidebar';
 import { WorkshopDetailsBanner } from './WorkshopDetailsBanner';
-import { SEO } from '@/SEO';
+import { SEO } from '@/shared/components/SEO';
 import { formatMetaDescription } from '@/lib/utils';
 
 const FALLBACK_IMAGE =

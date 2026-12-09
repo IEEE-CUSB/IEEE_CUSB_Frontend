@@ -9,7 +9,7 @@ import { Button, InputField, PasswordField } from '@ieee-ui/ui';
 import logo from '@/assets/logo.png';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { ForgotPasswordPanel } from '@/features/auth/components/ForgotPasswordPanel';
-import { SEO } from '@/SEO';
+import { SEO } from '@/shared/components/SEO';
 
 /**
  * Login Page Component

@@ -12,7 +12,7 @@ import { getDepartmentsForFaculty } from '@/constants/departmentList';
 import logo from '@/assets/logo.png';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { VerifyEmailModal } from '@/features/auth/components/VerifyEmailModal';
-import { SEO } from '@/SEO';
+import { SEO } from '@/shared/components/SEO';
 
 /**
  * Register Page Component
