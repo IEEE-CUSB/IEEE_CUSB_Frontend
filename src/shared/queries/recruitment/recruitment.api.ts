@@ -255,8 +255,10 @@ export const decideSharedApplication = async (
   token: string,
   applicationId: string,
   data: SharedApplicationDecision
-): Promise<{ id: string; status: string }> => {
-  const response = await apiClient.patch<ApiResponse<{ id: string; status: string }>>(
+): Promise<{ id: string; status: 'ACCEPTED' | 'REJECTED' }> => {
+  const response = await apiClient.patch<
+    ApiResponse<{ id: string; status: 'ACCEPTED' | 'REJECTED' }>
+  >(
     `/recruitment/shared-applications/${token}/${applicationId}/status`,
     data
   );
