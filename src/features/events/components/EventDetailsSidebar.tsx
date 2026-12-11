@@ -6,7 +6,6 @@ import {
   HiUserCircle,
   HiExclamation,
 } from 'react-icons/hi';
-import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '@/shared/store/hooks';
 import {
   useRegisterForEvent,
@@ -14,6 +13,8 @@ import {
 } from '@/shared/queries/events';
 import { RoleName } from '@/shared/types/auth.types';
 import { format } from 'date-fns/format';
+import { RegistrationQuestionsModal } from '@/shared/components/RegistrationQuestionsModal';
+import { useRegistrationWithQuestions } from '@/shared/hooks/useRegistrationWithQuestions';
 
 interface EventDetailsSidebarProps {
   startTime: string;
@@ -26,6 +27,7 @@ interface EventDetailsSidebarProps {
   };
   registrationDeadline: string;
   eventId: string | number;
+  eventTitle?: string;
   isRegistered?: boolean;
   registrationId?: string;
   capacity?: number;
@@ -41,29 +43,42 @@ export const EventDetailsSidebar = ({
   instructor,
   registrationDeadline,
   eventId,
+  eventTitle = 'Event',
   isRegistered,
   capacity,
   remainingSpots,
   isFull,
   darkMode,
 }: EventDetailsSidebarProps) => {
-  const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector(state => state.auth);
 
   const isAdmin =
     user?.role?.name === RoleName.ADMIN ||
     user?.role?.name === RoleName.SUPER_ADMIN;
 
-  const { mutate: register, isPending: isRegistering } = useRegisterForEvent();
+  const { mutateAsync: register, isPending: isRegistering } =
+    useRegisterForEvent();
   const { mutate: cancelRegistration, isPending: isCancelling } =
     useCancelRegistration();
 
+  const eventIdStr = eventId.toString();
+  const {
+    isModalOpen: isQuestionsModalOpen,
+    closeModal: closeQuestionsModal,
+    questions,
+    isCheckingQuestions,
+    handleStartRegistration,
+    handleSubmitAnswers,
+  } = useRegistrationWithQuestions({
+    entityId: eventIdStr,
+    entityType: 'event',
+    isAuthenticated,
+    onRegister: answers =>
+      register(answers ? { eventId: eventIdStr, answers } : eventIdStr),
+  });
+
   const handleRegister = () => {
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-    register(eventId.toString());
+    void handleStartRegistration();
   };
 
   const handleCancelRegistration = () => {
@@ -72,7 +87,7 @@ export const EventDetailsSidebar = ({
     }
   };
 
-  const isPending = isRegistering || isCancelling;
+  const isPending = isCheckingQuestions || isRegistering || isCancelling;
 
   // Check if events have valid dates
   const isValidDate = (dateString: string) => {
@@ -565,6 +580,16 @@ export const EventDetailsSidebar = ({
           )}
         </motion.div>
       )}
+
+      <RegistrationQuestionsModal
+        isOpen={isQuestionsModalOpen}
+        onClose={closeQuestionsModal}
+        entityTitle={eventTitle}
+        entityType="event"
+        questions={questions}
+        isSubmitting={isRegistering}
+        onSubmit={handleSubmitAnswers}
+      />
     </div>
   );
 };

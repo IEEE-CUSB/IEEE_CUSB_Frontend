@@ -47,3 +47,19 @@ export interface FormField {
   placeholder?: string;
   options?: SelectOption[];
 }
+
+// Registration question & answer types (shared by Events & Workshops)
+export interface RegistrationQuestion {
+  id: string;
+  event_id?: string;
+  workshop_id?: string;
+  question_text: string;
+  type: 'TEXT' | 'LONG_TEXT' | 'MULTIPLE_CHOICE' | 'FILE';
+  options?: string[] | null;
+  is_required: boolean;
+  order?: number;
+  allow_multiple_selection?: boolean;
+}
+
+export type RegistrationAnswerValue = string | string[];
+export type RegistrationAnswers = Record<string, RegistrationAnswerValue>;

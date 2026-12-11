@@ -421,7 +421,9 @@ export const RecruitmentSection = () => {
                                   isDark ? 'text-white' : 'text-gray-900'
                                 }`}
                               >
-                                {vacancy?.title || 'Unknown Role'}
+                                {app.vacancy?.title ||
+                                  vacancy?.title ||
+                                  'Unknown Role'}
                               </h4>
                               <span
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border uppercase ${getStatusColor(
@@ -468,7 +470,9 @@ export const RecruitmentSection = () => {
                                   onClick={() =>
                                     handleRevokeClick(
                                       app.id,
-                                      vacancy?.title || 'this vacancy'
+                                      app.vacancy?.title ||
+                                        vacancy?.title ||
+                                        'this vacancy'
                                     )
                                   }
                                   disabled={revokeMutation.isPending}

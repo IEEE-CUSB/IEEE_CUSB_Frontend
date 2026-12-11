@@ -73,6 +73,7 @@ export const API_ENDPOINTS = {
     DELETE: (id: string) => `/admin/events/${id}`,
     REGISTER: (id: string) => `/events/${id}/register`,
     CANCEL_REGISTRATION: (id: string) => `/events/${id}/cancel`,
+    GET_QUESTIONS: (id: string) => `/events/${id}/questions`,
     GET_REGISTRATIONS: (id: string) => `/admin/events/${id}/registrations`,
     UPDATE_REGISTRATION_STATUS: (eventId: string, registrationId: string) =>
       `/admin/events/${eventId}/registrations/${registrationId}/status`,
@@ -151,6 +152,7 @@ export const API_ENDPOINTS = {
     // Registrations
     REGISTER: (id: string) => `/workshops/${id}/register`,
     CANCEL_REGISTRATION: (id: string) => `/workshops/${id}/cancel`,
+    GET_QUESTIONS: (id: string) => `/workshops/${id}/questions`,
     GET_REGISTRATIONS: (id: string) => `/admin/workshops/${id}/registrations`,
     UPDATE_REGISTRATION_STATUS: (workshopId: string, registrationId: string) =>
       `/admin/workshops/${workshopId}/registrations/${registrationId}/status`,
@@ -205,6 +207,7 @@ export const QUERY_KEYS = {
     ALL: ['events'],
     INFINITE: ['events', 'infinite'],
     ONE: (id: string) => ['events', id],
+    QUESTIONS: (id: string) => ['events', id, 'questions'],
     REGISTRATIONS: (eventId: string) => ['events', eventId, 'registrations'],
   },
   COMMITTEES: {
@@ -238,6 +241,7 @@ export const QUERY_KEYS = {
     ALL: ['workshops'],
     ONE: (id: string) => ['workshops', id],
     INSTRUCTORS: ['workshops', 'instructors'],
+    QUESTIONS: (id: string) => ['workshops', id, 'questions'],
     REGISTRATIONS: (id: string) => ['workshops', id, 'registrations'],
   },
   RECRUITMENT: {
