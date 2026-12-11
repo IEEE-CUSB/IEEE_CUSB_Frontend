@@ -7,6 +7,8 @@ import {
   useCancelWorkshopRegistration,
 } from '@/shared/queries/workshops';
 import { RoleName } from '@/shared/types/auth.types';
+import { RegistrationQuestionsModal } from '@/shared/components/RegistrationQuestionsModal';
+import { useRegistrationWithQuestions } from '@/shared/hooks/useRegistrationWithQuestions';
 
 interface WorkshopCardProps {
   workshop: {
@@ -43,23 +45,35 @@ export const WorkshopCard = ({
     user?.role?.name === RoleName.ADMIN ||
     user?.role?.name === RoleName.SUPER_ADMIN;
 
-  const { mutate: register, isPending: isRegistering } = useRegisterWorkshop();
+  const { mutateAsync: register, isPending: isRegistering } =
+    useRegisterWorkshop();
   const { mutate: cancelRegistration, isPending: isCancelling } =
     useCancelWorkshopRegistration();
+
+  const workshopId = workshop.id.toString();
+  const {
+    isModalOpen: isQuestionsModalOpen,
+    closeModal: closeQuestionsModal,
+    questions,
+    isCheckingQuestions,
+    handleStartRegistration,
+    handleSubmitAnswers,
+  } = useRegistrationWithQuestions({
+    entityId: workshopId,
+    entityType: 'workshop',
+    isAuthenticated,
+    onRegister: answers => register(answers ? { id: workshopId, answers } : workshopId),
+  });
 
   const isRegistrationClosed = workshop.registrationDeadline
     ? new Date() > new Date(workshop.registrationDeadline)
     : false;
 
-  const isPending = isRegistering || isCancelling;
+  const isPending = isCheckingQuestions || isRegistering || isCancelling;
 
   const handleRegister = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-    register(workshop.id.toString());
+    void handleStartRegistration();
   };
 
   const handleCancelRegistration = (e: React.MouseEvent) => {
@@ -258,6 +272,16 @@ export const WorkshopCard = ({
           )}
         </div>
       </div>
+
+      <RegistrationQuestionsModal
+        isOpen={isQuestionsModalOpen}
+        onClose={closeQuestionsModal}
+        entityTitle={workshop.title}
+        entityType="workshop"
+        questions={questions}
+        isSubmitting={isRegistering}
+        onSubmit={handleSubmitAnswers}
+      />
     </motion.div>
   );
 };

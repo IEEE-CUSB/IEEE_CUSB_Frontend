@@ -7,6 +7,8 @@ import {
   useCancelRegistration,
 } from '@/shared/queries/events';
 import { RoleName } from '@/shared/types/auth.types';
+import { RegistrationQuestionsModal } from '@/shared/components/RegistrationQuestionsModal';
+import { useRegistrationWithQuestions } from '@/shared/hooks/useRegistrationWithQuestions';
 
 interface EventCardProps {
   event: {
@@ -39,23 +41,36 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
     user?.role?.name === RoleName.ADMIN ||
     user?.role?.name === RoleName.SUPER_ADMIN;
 
-  const { mutate: register, isPending: isRegistering } = useRegisterForEvent();
+  const { mutateAsync: register, isPending: isRegistering } =
+    useRegisterForEvent();
   const { mutate: cancelRegistration, isPending: isCancelling } =
     useCancelRegistration();
+
+  const eventIdStr = event.id.toString();
+  const {
+    isModalOpen: isQuestionsModalOpen,
+    closeModal: closeQuestionsModal,
+    questions,
+    isCheckingQuestions,
+    handleStartRegistration,
+    handleSubmitAnswers,
+  } = useRegistrationWithQuestions({
+    entityId: eventIdStr,
+    entityType: 'event',
+    isAuthenticated,
+    onRegister: answers =>
+      register(answers ? { eventId: eventIdStr, answers } : eventIdStr),
+  });
 
   const isRegistrationClosed = event.registrationDeadline
     ? new Date() > new Date(event.registrationDeadline)
     : false;
 
-  const isPending = isRegistering || isCancelling;
+  const isPending = isCheckingQuestions || isRegistering || isCancelling;
 
   const handleRegister = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-    register(event.id.toString());
+    void handleStartRegistration();
   };
 
   const handleCancelRegistration = (e: React.MouseEvent) => {
@@ -248,6 +263,16 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
           )}
         </div>
       </div>
+
+      <RegistrationQuestionsModal
+        isOpen={isQuestionsModalOpen}
+        onClose={closeQuestionsModal}
+        entityTitle={event.title}
+        entityType="event"
+        questions={questions}
+        isSubmitting={isRegistering}
+        onSubmit={handleSubmitAnswers}
+      />
     </motion.div>
   );
 };

@@ -144,6 +144,7 @@ export const EventDetailsSection = () => {
                 instructor={eventData.instructor}
                 registrationDeadline={eventData.registrationDeadline}
                 eventId={eventData.id}
+                eventTitle={eventData.title}
                 isRegistered={eventData.is_registered}
                 registrationId={eventData.registration_id}
                 capacity={eventData.capacity}

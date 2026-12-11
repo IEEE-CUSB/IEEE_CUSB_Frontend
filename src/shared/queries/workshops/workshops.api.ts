@@ -14,6 +14,10 @@ import type {
   PaginatedRegistrationsResponse,
 } from '@/shared/types/workshops.types';
 import { PaginationParams } from '@/shared/types/auth.types';
+import type {
+  RegistrationAnswers,
+  RegistrationQuestion,
+} from '@/shared/types/common';
 
 // ==========================================
 // INSTRUCTORS
@@ -232,11 +236,22 @@ export const bulkRegisterToWorkshop = async (
   return response.data.data;
 };
 
-export const registerToWorkshop = async (
+export const getWorkshopQuestions = async (
   id: string
+): Promise<RegistrationQuestion[]> => {
+  const response = await api.get<WorkshopApiResponse<RegistrationQuestion[]>>(
+    API_ENDPOINTS.WORKSHOPS.GET_QUESTIONS(id)
+  );
+  return response.data.data;
+};
+
+export const registerToWorkshop = async (
+  id: string,
+  answers?: RegistrationAnswers
 ): Promise<WorkshopRegistration> => {
   const response = await api.post<WorkshopApiResponse<WorkshopRegistration>>(
-    API_ENDPOINTS.WORKSHOPS.REGISTER(id)
+    API_ENDPOINTS.WORKSHOPS.REGISTER(id),
+    answers ? { answers } : undefined
   );
   return response.data.data;
 };

@@ -6,11 +6,15 @@ import {
   HiUserCircle,
   HiExclamation,
 } from 'react-icons/hi';
-import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '@/shared/store/hooks';
 import { RoleName } from '@/shared/types/auth.types';
-import { useRegisterWorkshop, useCancelWorkshopRegistration } from '@/shared/queries/workshops';
+import {
+  useRegisterWorkshop,
+  useCancelWorkshopRegistration,
+} from '@/shared/queries/workshops';
 import { format } from 'date-fns/format';
+import { RegistrationQuestionsModal } from '@/shared/components/RegistrationQuestionsModal';
+import { useRegistrationWithQuestions } from '@/shared/hooks/useRegistrationWithQuestions';
 
 interface WorkshopDetailsSidebarProps {
   startTime: string;
@@ -24,6 +28,7 @@ interface WorkshopDetailsSidebarProps {
   }[];
   registrationDeadline: string;
   workshopId: string | number;
+  workshopTitle?: string;
   isRegistered?: boolean;
   registrationId?: string;
   capacity?: number;
@@ -39,29 +44,42 @@ export const WorkshopDetailsSidebar = ({
   instructors,
   registrationDeadline,
   workshopId,
+  workshopTitle = 'Workshop',
   isRegistered,
   capacity,
   remainingSpots,
   isFull,
   darkMode,
 }: WorkshopDetailsSidebarProps) => {
-  const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector(state => state.auth);
 
   const isAdmin =
     user?.role?.name === RoleName.ADMIN ||
     user?.role?.name === RoleName.SUPER_ADMIN;
 
-  const { mutate: register, isPending: isRegistering } = useRegisterWorkshop();
+  const { mutateAsync: register, isPending: isRegistering } =
+    useRegisterWorkshop();
   const { mutate: cancelRegistration, isPending: isCancelling } =
     useCancelWorkshopRegistration();
 
+  const workshopIdStr = workshopId.toString();
+  const {
+    isModalOpen: isQuestionsModalOpen,
+    closeModal: closeQuestionsModal,
+    questions,
+    isCheckingQuestions,
+    handleStartRegistration,
+    handleSubmitAnswers,
+  } = useRegistrationWithQuestions({
+    entityId: workshopIdStr,
+    entityType: 'workshop',
+    isAuthenticated,
+    onRegister: answers =>
+      register(answers ? { id: workshopIdStr, answers } : workshopIdStr),
+  });
+
   const handleRegister = () => {
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-    register(workshopId.toString());
+    void handleStartRegistration();
   };
 
   const handleCancelRegistration = () => {
@@ -70,7 +88,7 @@ export const WorkshopDetailsSidebar = ({
     }
   };
 
-  const isPending = isRegistering || isCancelling;
+  const isPending = isCheckingQuestions || isRegistering || isCancelling;
 
   // Check if workshops have valid dates
   const isValidDate = (dateString: string) => {
@@ -573,6 +591,16 @@ export const WorkshopDetailsSidebar = ({
           )}
         </motion.div>
       )}
+
+      <RegistrationQuestionsModal
+        isOpen={isQuestionsModalOpen}
+        onClose={closeQuestionsModal}
+        entityTitle={workshopTitle}
+        entityType="workshop"
+        questions={questions}
+        isSubmitting={isRegistering}
+        onSubmit={handleSubmitAnswers}
+      />
     </div>
   );
 };

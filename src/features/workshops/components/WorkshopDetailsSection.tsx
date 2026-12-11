@@ -158,6 +158,7 @@ export const WorkshopDetailsSection = () => {
                 instructors={workshopData.instructors}
                 registrationDeadline={workshopData.registrationDeadline}
                 workshopId={workshopData.id}
+                workshopTitle={workshopData.title}
                 isRegistered={workshopData.is_registered}
                 registrationId={workshopData.registration_id}
                 capacity={workshopData.capacity}
