@@ -116,7 +116,8 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
       for (const [qId, file] of Object.entries(pendingFiles)) {
         try {
           const res = await uploadApplicationFile(file);
-          finalAnswers[qId] = res.url;
+          // The backend expects the stored file key, not its URL
+          finalAnswers[qId] = res.public_id;
         } catch (err) {
           toast.error('Failed to upload file for a question.');
           setIsSubmitting(false);
@@ -124,14 +125,18 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
         }
       }
 
-      // Preserve question order in extra_data
+      // Answers are keyed by question id, like event and workshop answers.
+      // Empty optional answers are left out.
       const extra_data: Record<string, any> = {};
       sortedQuestions.forEach(q => {
         const qId = (q.id ?? q.question_text) as string;
-        if (finalAnswers[qId] !== undefined) {
-          const key = q.question_text || qId;
-          extra_data[key] = finalAnswers[qId];
-        }
+        const value = finalAnswers[qId];
+        const isEmpty =
+          value === undefined ||
+          value === null ||
+          (typeof value === 'string' && value.trim() === '') ||
+          (Array.isArray(value) && value.length === 0);
+        if (!isEmpty) extra_data[qId] = value;
       });
 
       await applyMutation.mutateAsync({

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { QUERY_KEYS } from '@/shared/constants/apiConstants';
+import { useAppSelector } from '@/shared/store/hooks';
 import { eventsApi } from '@/shared/queries/events/events.api';
 import { getWorkshopQuestions } from '@/shared/queries/workshops/workshops.api';
 import type {
@@ -30,6 +31,7 @@ export const useRegistrationWithQuestions = ({
 }: UseRegistrationWithQuestionsOptions) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const { user } = useAppSelector(state => state.auth);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCheckingQuestions, setIsCheckingQuestions] = useState(false);
   const [questions, setQuestions] = useState<RegistrationQuestion[]>([]);
@@ -37,6 +39,16 @@ export const useRegistrationWithQuestions = ({
   const handleStartRegistration = async () => {
     if (!isAuthenticated) {
       navigate('/login');
+      return;
+    }
+
+    // The backend only accepts workshop registrations from users with a CV,
+    // the same rule as vacancy applications.
+    if (entityType === 'workshop' && !user?.cv_file_key) {
+      toast.error(
+        'Please upload your CV in your Profile before registering for a workshop.'
+      );
+      navigate('/profile');
       return;
     }
 
