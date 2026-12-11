@@ -46,6 +46,10 @@ export interface Workshop {
   images?: WorkshopGalleryImage[];
   is_registered?: boolean;
   registration_id?: string;
+  /** The current user's registration status (workshops) */
+  registration_status?: string | null;
+  /** The current user's registration row (events) */
+  registration?: { status?: string | null } | null;
   is_published?: boolean;
 }
 
