@@ -63,8 +63,8 @@ export const VacancyDetailsPage = () => {
     return (
       <>
         <SEO
-          title="Loading Vacancy..."
-          description="Loading open role details at IEEE CUSB."
+          title="Join IEEE CUSB"
+          description="Become a member of IEEE Cairo University Student Branch and kickstart your technical journey."
         />
         {/* existing loading skeleton */}
         <div className="flex justify-center items-center min-h-[60vh]">
@@ -109,7 +109,10 @@ export const VacancyDetailsPage = () => {
     <>
       <SEO
         title={vacancy.title}
-        description={formatMetaDescription(vacancy.description || '')}
+        description={formatMetaDescription(
+          vacancy.description,
+          'Apply for this open role at IEEE Cairo University Student Branch.'
+        )}
         canonical={`${BASE_URL}/v/${id}`}
       />
       <div className="container mx-auto px-4 py-8 max-w-7xl min-h-screen mt-24">

@@ -7,6 +7,57 @@ import axios from 'axios';
 // Base URL for API requests
 export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+
+// Extended timeout for multipart file uploads (e.g., CVs over slow mobile data)
+export const UPLOAD_TIMEOUT_MS = 120000; // 2 minutes
+
+interface ApiErrorLike {
+  isAxiosError?: boolean;
+  code?: string;
+  request?: unknown;
+  response?: {
+    data?: {
+      message?: string | string[];
+    };
+  };
+}
+
+/**
+ * Extracts a clear, user-facing error message from an Axios/API error,
+ * distinguishing timeouts and network drops from server validation errors.
+ */
+export const getApiErrorMessage = (error: unknown, fallback: string): string => {
+  if (error && typeof error === 'object') {
+    const err = error as ApiErrorLike;
+
+    if (err.code === 'ECONNABORTED' || err.code === 'ETIMEDOUT') {
+      return 'Upload timed out. Your connection appears slow — please check your network and try again.';
+    }
+
+    if (
+      !err.response &&
+      (err.isAxiosError || err.request || err.code === 'ERR_NETWORK')
+    ) {
+      return 'Network error while connecting to the server. Please check your internet connection and try again.';
+    }
+
+    const serverMessage = err.response?.data?.message;
+
+    if (
+      Array.isArray(serverMessage) &&
+      typeof serverMessage[0] === 'string' &&
+      serverMessage[0].trim()
+    ) {
+      return serverMessage[0];
+    }
+
+    if (typeof serverMessage === 'string' && serverMessage.trim()) {
+      return serverMessage;
+    }
+  }
+
+  return fallback;
+};
 /**
  * Axios instance with default configuration
  */

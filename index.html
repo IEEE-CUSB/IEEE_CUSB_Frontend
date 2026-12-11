@@ -4,7 +4,28 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/sponsers/ieeecusb.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    
+
+    <!--
+      Default SEO tags: these are what link previews (WhatsApp, Facebook,
+      LinkedIn, X, Discord...) see, since those bots don't run JavaScript.
+      Once the app loads, the <SEO> component (src/shared/components/SEO.tsx)
+      removes every tag marked data-default-seo and shows the page's own
+      tags instead, so they are never duplicated.
+    -->
+    <title data-default-seo>IEEE CUSB - Cairo University Student Branch | Advancing Technology for Humanity</title>
+    <meta data-default-seo name="description" content="Join IEEE Cairo University Student Branch - the leading student organization advancing technology, innovation, and professional development for engineering students." />
+
+    <meta data-default-seo property="og:site_name" content="IEEE CUSB - Cairo University Student Branch" />
+    <meta data-default-seo property="og:type" content="website" />
+    <meta data-default-seo property="og:title" content="IEEE CUSB - Cairo University Student Branch" />
+    <meta data-default-seo property="og:description" content="Advancing Technology for Humanity - Join Cairo University's premier IEEE student branch." />
+    <meta data-default-seo property="og:image" content="https://ieeecusb.org/og-default.png" />
+
+    <meta data-default-seo name="twitter:card" content="summary_large_image" />
+    <meta data-default-seo name="twitter:title" content="IEEE CUSB - Cairo University Student Branch" />
+    <meta data-default-seo name="twitter:description" content="Advancing Technology for Humanity - Join Cairo University's premier IEEE student branch." />
+    <meta data-default-seo name="twitter:image" content="https://ieeecusb.org/og-default.png" />
+
     <!-- Preconnect to Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

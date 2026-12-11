@@ -1,25 +1,25 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-    AlertCircle,
-    BadgeCheck,
-    Building2,
-    Download,
-    FileText,
-    GraduationCap,
-    Loader2,
-    Mail,
-    Pencil,
-    Phone,
-    Trash2,
-    Upload,
-    UserCircle2,
-    Users,
-    X,
+  AlertCircle,
+  BadgeCheck,
+  Building2,
+  Download,
+  FileText,
+  GraduationCap,
+  Loader2,
+  Mail,
+  Pencil,
+  Phone,
+  Trash2,
+  Upload,
+  UserCircle2,
+  Users,
+  X,
 } from 'lucide-react';
 import {
-    useCurrentUser,
-    useUpdateUser,
+  useCurrentUser,
+  useUpdateUser,
 } from '@/shared/queries/auth/auth.queries';
 import { motion } from 'framer-motion';
 import { HiArrowLeft } from 'react-icons/hi2';
@@ -37,170 +37,208 @@ import FacultyList from '@/constants/facultyList';
 import { getDepartmentsForFaculty } from '@/constants/departmentList';
 import toast from 'react-hot-toast';
 import { SEO } from '@/shared/components/SEO';
+import { makeLocalFileCopy, FileReadError } from '@/shared/utils/localFileCopy';
 
 const formatValue = (value: string | number | boolean | null | undefined) => {
-    if (value === null || value === undefined || value === '')
-        return 'Not provided';
-    if (typeof value === 'boolean') return value ? 'Yes' : 'No';
-    return String(value);
+  if (value === null || value === undefined || value === '')
+    return 'Not provided';
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  return String(value);
 };
 
 const getStatusBadgeClass = (status?: string): string => {
-    const normalized = status?.toLowerCase().trim();
-    switch (normalized) {
-        case 'accepted':
-            return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
-        case 'attended':
-            return 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20';
-        case 'registered':
-            return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20';
-        case 'pending':
-            return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
-        case 'waitlisted':
-            return 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/20';
-        case 'rejected':
-            return 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20';
-        case 'cancelled':
-            return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
-        default:
-            return 'bg-muted text-muted-foreground border-border';
-    }
+  const normalized = status?.toLowerCase().trim();
+  switch (normalized) {
+    case 'accepted':
+      return 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20';
+    case 'attended':
+      return 'bg-teal-500/10 text-teal-600 dark:text-teal-400 border-teal-500/20';
+    case 'registered':
+      return 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/20';
+    case 'pending':
+      return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20';
+    case 'waitlisted':
+      return 'bg-yellow-500/10 text-yellow-600 dark:text-yellow-400 border-yellow-500/20';
+    case 'rejected':
+      return 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20';
+    case 'cancelled':
+      return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20';
+    default:
+      return 'bg-muted text-muted-foreground border-border';
+  }
 };
 
 export const ProfilePage = () => {
-    const navigate = useNavigate();
-    const { data: user, isLoading, error } = useCurrentUser();
-    const updateUserMutation = useUpdateUser();
-    const uploadCvMutation = useUploadCv();
-    const deleteCvMutation = useDeleteCv();
-    const { data: myApplications, isLoading: isLoadingApplications } =
-        useGetUserApplications();
+  const navigate = useNavigate();
+  const { data: user, isLoading, error } = useCurrentUser();
+  const updateUserMutation = useUpdateUser();
+  const uploadCvMutation = useUploadCv();
+  const deleteCvMutation = useDeleteCv();
+  const { data: myApplications, isLoading: isLoadingApplications } =
+    useGetUserApplications();
 
-    const { data: eventsData } = useEvents({ page: 1, limit: 1000 });
-    const { data: workshopsData } = useWorkshops({ page: 1, limit: 1000 });
-    const { data: vacanciesData } = useGetVacancies();
-    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-    const [cvLoading, setCvLoading] = useState<'view' | 'download' | null>(
-        null
-    );
-    const [formData, setFormData] = useState({
-        name: '',
-        bio: '',
-        phone: '',
-        faculty: '',
-        university: '',
-        academic_year: 1,
-        major: '',
+  const { data: eventsData } = useEvents({ page: 1, limit: 1000 });
+  const { data: workshopsData } = useWorkshops({ page: 1, limit: 1000 });
+  const { data: vacanciesData } = useGetVacancies();
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [cvLoading, setCvLoading] = useState<'view' | 'download' | null>(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    bio: '',
+    phone: '',
+    faculty: '',
+    university: '',
+    academic_year: 1,
+    major: '',
+  });
+
+  const resetForm = () => {
+    if (!user) return;
+
+    setFormData({
+      name: user.name || '',
+      bio: user.bio || '',
+      phone: user.phone || '',
+      faculty: user.faculty || '',
+      university: user.university || '',
+      academic_year: user.academic_year || 1,
+      major: user.major || '',
     });
+  };
 
-    const resetForm = () => {
-        if (!user) return;
+  const handleInputChange = (
+    event: ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
+    const { name, value } = event.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: name === 'academic_year' ? Number(value) : value,
+    }));
+  };
 
-        setFormData({
-            name: user.name || '',
-            bio: user.bio || '',
-            phone: user.phone || '',
-            faculty: user.faculty || '',
-            university: user.university || '',
-            academic_year: user.academic_year || 1,
-            major: user.major || '',
-        });
-    };
+  const availableDepartments = getDepartmentsForFaculty(formData.faculty);
 
-    const handleInputChange = (
-        event: ChangeEvent<
-            HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-        >
-    ) => {
-        const { name, value } = event.target;
-        setFormData(prev => ({
-            ...prev,
-            [name]: name === 'academic_year' ? Number(value) : value,
-        }));
-    };
+  const handleSubmit = (event: FormEvent) => {
+    event.preventDefault();
 
-    const availableDepartments = getDepartmentsForFaculty(formData.faculty);
+    if (!user) return;
 
-    const handleSubmit = (event: FormEvent) => {
-        event.preventDefault();
+    updateUserMutation.mutate({
+      id: user.id,
+      data: {
+        ...formData,
+        academic_year: Number(formData.academic_year),
+      },
+    });
+    setIsEditModalOpen(false);
+  };
 
-        if (!user) return;
+  const hasCv = Boolean(user?.cv_file_key || user?.cv_url);
 
-        updateUserMutation.mutate({
-            id: user.id,
-            data: {
-                ...formData,
-                academic_year: Number(formData.academic_year),
-            },
-        });
-        setIsEditModalOpen(false);
-    };
+  const handleCvDownload = async (action: 'view' | 'download') => {
+    if (!user || !hasCv) return;
 
-    const hasCv = Boolean(user?.cv_file_key || user?.cv_url);
+    setCvLoading(action);
+    try {
+      if (action === 'view') {
+        await usersApi.viewMyCv();
+      } else {
+        await usersApi.downloadMyCv(`${user.name.replace(/\s+/g, '_')}_CV.pdf`);
+      }
+    } catch {
+      toast.error(`Failed to ${action} CV. Please try again.`);
+    } finally {
+      setCvLoading(null);
+    }
+  };
 
-    const handleCvDownload = async (action: 'view' | 'download') => {
-        if (!user || !hasCv) return;
+  const [isReadingCv, setIsReadingCv] = useState(false);
 
-        setCvLoading(action);
-        try {
-            if (action === 'view') {
-                await usersApi.viewMyCv();
-            } else {
-                await usersApi.downloadMyCv(
-                    `${user.name.replace(/\s+/g, '_')}_CV.pdf`
-                );
-            }
-        } catch {
-            toast.error(`Failed to ${action} CV. Please try again.`);
-        } finally {
-            setCvLoading(null);
-        }
-    };
+  const handleCvUpload = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
 
-    const handleCvUpload = (event: ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        event.target.value = '';
-        if (!file) return;
+    // Read it into memory first: files picked from Google Drive on Android
+    // otherwise fail mid-upload with "Network Error".
+    setIsReadingCv(true);
+    try {
+      const localCopy = await makeLocalFileCopy(file);
+      uploadCvMutation.mutate(localCopy);
+    } catch (error) {
+      toast.error(
+        error instanceof FileReadError
+          ? error.message
+          : 'Could not read this file.',
+        { duration: 8000 }
+      );
+    } finally {
+      setIsReadingCv(false);
+    }
+  };
 
-        uploadCvMutation.mutate(file);
-    };
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-background py-8 md:py-16">
+        <div className="mx-auto flex max-w-6xl items-center justify-center rounded-3xl border border-border bg-card px-6 py-16 shadow-sm">
+          <div className="flex items-center gap-3 text-muted-foreground">
+            <Loader2 className="h-5 w-5 animate-spin" />
+            <span>Loading your profile...</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-background py-8 md:py-16">
-                <div className="mx-auto flex max-w-6xl items-center justify-center rounded-3xl border border-border bg-card px-6 py-16 shadow-sm">
-                    <div className="flex items-center gap-3 text-muted-foreground">
-                        <Loader2 className="h-5 w-5 animate-spin" />
-                        <span>Loading your profile...</span>
-                    </div>
-                </div>
-            </div>
-        );
+  if (error || !user) {
+    const message =
+      error &&
+      typeof error === 'object' &&
+      'response' in error &&
+      error.response &&
+      typeof error.response === 'object' &&
+      'status' in error.response &&
+      error.response.status === 401
+        ? 'Your session has expired. Please log in again.'
+        : 'Unable to load your profile right now. Please try again later.';
+
+    if (
+      error &&
+      typeof error === 'object' &&
+      'response' in error &&
+      error.response &&
+      typeof error.response === 'object' &&
+      'status' in error.response &&
+      error.response.status === 401
+    ) {
+      navigate('/login', { replace: true });
     }
 
-    if (error || !user) {
-        const message =
-            error &&
-            typeof error === 'object' &&
-            'response' in error &&
-            error.response &&
-            typeof error.response === 'object' &&
-            'status' in error.response &&
-            error.response.status === 401
-                ? 'Your session has expired. Please log in again.'
-                : 'Unable to load your profile right now. Please try again later.';
+    return (
+      <div className="min-h-screen bg-background py-8 md:py-16">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-center rounded-3xl border border-border bg-card px-6 py-16 text-center shadow-sm">
+          <AlertCircle className="mb-4 h-10 w-10 text-destructive" />
+          <h1 className="text-2xl font-semibold text-foreground">
+            Profile unavailable
+          </h1>
+          <p className="mt-2 max-w-md text-sm text-muted-foreground">
+            {message}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
-        if (
-            error &&
-            typeof error === 'object' &&
-            'response' in error &&
-            error.response &&
-            typeof error.response === 'object' &&
-            'status' in error.response &&
-            error.response.status === 401
-        ) {
-            navigate('/login', { replace: true });
-        }
+  const initials =
+    user.name
+      ?.split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(part => part[0])
+      .join('')
+      .toUpperCase() || 'U';
 
   const profileDetails = [
     { label: 'Email', value: user.email, icon: Mail },
@@ -305,7 +343,9 @@ export const ProfilePage = () => {
                     <p className="text-sm font-semibold text-foreground">
                       {user.name.replace(/\s+/g, '_')}_CV.pdf
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">PDF document</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      PDF document
+                    </p>
                     <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                       <button
                         type="button"
@@ -313,7 +353,11 @@ export const ProfilePage = () => {
                         disabled={cvLoading !== null}
                         className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition disabled:opacity-70"
                       >
-                        {cvLoading === 'view' ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+                        {cvLoading === 'view' ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <FileText className="h-4 w-4" />
+                        )}
                         View CV
                       </button>
                       <button
@@ -322,7 +366,11 @@ export const ProfilePage = () => {
                         disabled={cvLoading !== null}
                         className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-muted disabled:opacity-70"
                       >
-                        {cvLoading === 'download' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                        {cvLoading === 'download' ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Download className="h-4 w-4" />
+                        )}
                         Download
                       </button>
                     </div>
@@ -353,14 +401,25 @@ export const ProfilePage = () => {
                       {myApplications.eventRegistrations.length > 0 ? (
                         <ul className="space-y-3">
                           {myApplications.eventRegistrations.map(reg => {
-                            const eventName = eventsData?.data.find(e => e.id === reg.event_id)?.title;
+                            const eventName = eventsData?.data.find(
+                              e => e.id === reg.event_id
+                            )?.title;
                             return (
-                              <li key={reg.id} className="text-sm bg-background rounded-xl p-3 border border-border flex flex-col gap-2 shadow-sm">
+                              <li
+                                key={reg.id}
+                                className="text-sm bg-background rounded-xl p-3 border border-border flex flex-col gap-2 shadow-sm"
+                              >
                                 <div className="flex justify-between items-center w-full">
-                                  <span className="font-medium text-foreground truncate mr-2" title={eventName || reg.event_id}>
-                                    {eventName || `ID: ${reg.event_id.split('-')[0]}`}
+                                  <span
+                                    className="font-medium text-foreground truncate mr-2"
+                                    title={eventName || reg.event_id}
+                                  >
+                                    {eventName ||
+                                      `ID: ${reg.event_id.split('-')[0]}`}
                                   </span>
-                                  <span className={`font-bold px-2.5 py-1 border rounded-md text-[10px] uppercase tracking-wider whitespace-nowrap ${getStatusBadgeClass(reg.status)}`}>
+                                  <span
+                                    className={`font-bold px-2.5 py-1 border rounded-md text-[10px] uppercase tracking-wider whitespace-nowrap ${getStatusBadgeClass(reg.status)}`}
+                                  >
                                     {reg.status}
                                   </span>
                                 </div>
@@ -369,7 +428,9 @@ export const ProfilePage = () => {
                           })}
                         </ul>
                       ) : (
-                        <p className="text-sm text-muted-foreground bg-background/50 p-3 rounded-md border border-dashed border-border">No event registrations.</p>
+                        <p className="text-sm text-muted-foreground bg-background/50 p-3 rounded-md border border-dashed border-border">
+                          No event registrations.
+                        </p>
                       )}
                     </div>
 
@@ -382,14 +443,25 @@ export const ProfilePage = () => {
                       {myApplications.workshopRegistrations.length > 0 ? (
                         <ul className="space-y-3">
                           {myApplications.workshopRegistrations.map(reg => {
-                            const workshopName = workshopsData?.data.find(w => w.id === reg.workshop_id)?.title;
+                            const workshopName = workshopsData?.data.find(
+                              w => w.id === reg.workshop_id
+                            )?.title;
                             return (
-                              <li key={reg.id} className="text-sm bg-background rounded-xl p-3 border border-border flex flex-col gap-2 shadow-sm">
+                              <li
+                                key={reg.id}
+                                className="text-sm bg-background rounded-xl p-3 border border-border flex flex-col gap-2 shadow-sm"
+                              >
                                 <div className="flex justify-between items-center w-full">
-                                  <span className="font-medium text-foreground truncate mr-2" title={workshopName || reg.workshop_id}>
-                                    {workshopName || `ID: ${reg.workshop_id.split('-')[0]}`}
+                                  <span
+                                    className="font-medium text-foreground truncate mr-2"
+                                    title={workshopName || reg.workshop_id}
+                                  >
+                                    {workshopName ||
+                                      `ID: ${reg.workshop_id.split('-')[0]}`}
                                   </span>
-                                  <span className={`font-bold px-2.5 py-1 border rounded-md text-[10px] uppercase tracking-wider whitespace-nowrap ${getStatusBadgeClass(reg.status)}`}>
+                                  <span
+                                    className={`font-bold px-2.5 py-1 border rounded-md text-[10px] uppercase tracking-wider whitespace-nowrap ${getStatusBadgeClass(reg.status)}`}
+                                  >
                                     {reg.status}
                                   </span>
                                 </div>
@@ -398,7 +470,9 @@ export const ProfilePage = () => {
                           })}
                         </ul>
                       ) : (
-                        <p className="text-sm text-muted-foreground bg-background/50 p-3 rounded-md border border-dashed border-border">No workshop registrations.</p>
+                        <p className="text-sm text-muted-foreground bg-background/50 p-3 rounded-md border border-dashed border-border">
+                          No workshop registrations.
+                        </p>
                       )}
                     </div>
 
@@ -411,14 +485,26 @@ export const ProfilePage = () => {
                       {myApplications.vacancyApplications.length > 0 ? (
                         <ul className="space-y-3">
                           {myApplications.vacancyApplications.map(app => {
-                            const vacancyName = vacanciesData?.find(v => v.id === app.vacancy_id)?.title;
+                            const vacancyName =
+                              app.vacancy?.title ||
+                              vacanciesData?.find(v => v.id === app.vacancy_id)
+                                ?.title;
                             return (
-                              <li key={app.id} className="text-sm bg-background rounded-xl p-3 border border-border flex flex-col gap-2 shadow-sm">
+                              <li
+                                key={app.id}
+                                className="text-sm bg-background rounded-xl p-3 border border-border flex flex-col gap-2 shadow-sm"
+                              >
                                 <div className="flex justify-between items-center w-full">
-                                  <span className="font-medium text-foreground truncate mr-2" title={vacancyName || app.vacancy_id}>
-                                    {vacancyName || `ID: ${app.vacancy_id.split('-')[0]}`}
+                                  <span
+                                    className="font-medium text-foreground truncate mr-2"
+                                    title={vacancyName || app.vacancy_id}
+                                  >
+                                    {vacancyName ||
+                                      `ID: ${app.vacancy_id.split('-')[0]}`}
                                   </span>
-                                  <span className={`font-bold px-2.5 py-1 border rounded-md text-[10px] uppercase tracking-wider whitespace-nowrap ${getStatusBadgeClass(app.status)}`}>
+                                  <span
+                                    className={`font-bold px-2.5 py-1 border rounded-md text-[10px] uppercase tracking-wider whitespace-nowrap ${getStatusBadgeClass(app.status)}`}
+                                  >
                                     {app.status}
                                   </span>
                                 </div>
@@ -427,12 +513,16 @@ export const ProfilePage = () => {
                           })}
                         </ul>
                       ) : (
-                        <p className="text-sm text-muted-foreground bg-background/50 p-3 rounded-md border border-dashed border-border">No vacancy applications.</p>
+                        <p className="text-sm text-muted-foreground bg-background/50 p-3 rounded-md border border-dashed border-border">
+                          No vacancy applications.
+                        </p>
                       )}
                     </div>
                   </div>
                 ) : (
-                  <div className="mt-5 text-sm text-muted-foreground text-center p-4">No applications found.</div>
+                  <div className="mt-5 text-sm text-muted-foreground text-center p-4">
+                    No applications found.
+                  </div>
                 )}
               </div>
             </div>
@@ -493,14 +583,19 @@ export const ProfilePage = () => {
                       className="w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none ring-0 text-foreground cursor-pointer"
                       required
                     >
-                      <option value="" disabled>Select faculty</option>
+                      <option value="" disabled>
+                        Select faculty
+                      </option>
                       {FacultyList.map(f => (
                         <option key={f} value={f}>
                           {f}
                         </option>
                       ))}
-                      {formData.faculty && !FacultyList.includes(formData.faculty) && (
-                          <option value={formData.faculty}>{formData.faculty}</option>
+                      {formData.faculty &&
+                        !FacultyList.includes(formData.faculty) && (
+                          <option value={formData.faculty}>
+                            {formData.faculty}
+                          </option>
                         )}
                     </select>
                   </label>
@@ -541,11 +636,14 @@ export const ProfilePage = () => {
                       <option value="">Select department</option>
                       {availableDepartments.map(d => (
                         <option key={d} value={d}>
-                            {d}
+                          {d}
                         </option>
                       ))}
-                      {formData.major && !availableDepartments.includes(formData.major) && (
-                          <option value={formData.major}>{formData.major}</option>
+                      {formData.major &&
+                        !availableDepartments.includes(formData.major) && (
+                          <option value={formData.major}>
+                            {formData.major}
+                          </option>
                         )}
                     </select>
                   </label>
@@ -570,18 +668,24 @@ export const ProfilePage = () => {
                         CV
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
-                        {hasCv ? `${user.name.replace(/\s+/g, '_')}_CV.pdf` : 'Upload your CV as a PDF.'}
+                        {hasCv
+                          ? `${user.name.replace(/\s+/g, '_')}_CV.pdf`
+                          : 'Upload your CV as a PDF.'}
                       </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition disabled:opacity-70">
-                        {uploadCvMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                        {uploadCvMutation.isPending || isReadingCv ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Upload className="h-4 w-4" />
+                        )}
                         {hasCv ? 'Replace CV' : 'Upload CV'}
                         <input
                           type="file"
                           accept="application/pdf,.pdf"
                           onChange={handleCvUpload}
-                          disabled={uploadCvMutation.isPending}
+                          disabled={uploadCvMutation.isPending || isReadingCv}
                           className="sr-only"
                         />
                       </label>
@@ -592,7 +696,11 @@ export const ProfilePage = () => {
                           disabled={deleteCvMutation.isPending}
                           className="inline-flex items-center gap-2 rounded-full border border-border px-4 py-2 text-sm font-medium text-foreground transition hover:bg-muted disabled:opacity-70"
                         >
-                          {deleteCvMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                          {deleteCvMutation.isPending ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
                           Delete CV
                         </button>
                       )}

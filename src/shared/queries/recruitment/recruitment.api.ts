@@ -1,4 +1,4 @@
-import { apiClient } from '@/shared/config/api.config';
+import { apiClient, UPLOAD_TIMEOUT_MS } from '@/shared/config/api.config';
 import { API_ENDPOINTS } from '@/shared/constants/apiConstants';
 import type {
   Vacancy,
@@ -191,7 +191,7 @@ export const uploadVacancyImage = async (
   const response = await apiClient.post<ApiResponse<Vacancy>>(
     API_ENDPOINTS.RECRUITMENT.UPLOAD_VACANCY_IMAGE(vacancyId),
     formData,
-    { headers: { 'Content-Type': 'multipart/form-data' } }
+    { timeout: UPLOAD_TIMEOUT_MS }
   );
   return response.data.data;
 };
@@ -213,7 +213,7 @@ export const uploadApplicationFile = async (
   const response = await apiClient.post<ApiResponse<{ url: string }>>(
     '/recruitment/applications/upload',
     formData,
-    { headers: { 'Content-Type': 'multipart/form-data' } }
+    { timeout: UPLOAD_TIMEOUT_MS }
   );
   return response.data.data;
 };
@@ -240,4 +240,27 @@ export const getSharedApplications = async (token: string) => {
 export const getSharedApplicationCv = async (token: string, applicationId: string): Promise<Blob> => {
   const response = await apiClient.get<Blob>(`/recruitment/shared-applications/${token}/${applicationId}/cv`, { responseType: 'blob' });
   return response.data;
+};
+
+export interface SharedApplicationDecision {
+  status: 'ACCEPTED' | 'REJECTED';
+  message?: string;
+  /** The responsibility pledge was accepted (required by the backend) */
+  acknowledged: true;
+  /** Name typed as the "signature" in the pledge */
+  signed_by: string;
+}
+
+export const decideSharedApplication = async (
+  token: string,
+  applicationId: string,
+  data: SharedApplicationDecision
+): Promise<{ id: string; status: 'ACCEPTED' | 'REJECTED' }> => {
+  const response = await apiClient.patch<
+    ApiResponse<{ id: string; status: 'ACCEPTED' | 'REJECTED' }>
+  >(
+    `/recruitment/shared-applications/${token}/${applicationId}/status`,
+    data
+  );
+  return response.data.data;
 };

@@ -1,10 +1,12 @@
 import { Navigate, Outlet } from 'react-router-dom';
 import { useAppSelector } from '@/shared/store/hooks';
 import { useCurrentUser } from '@/shared/queries/auth';
+import { getPostAuthRedirect } from '@/shared/utils/postAuthRedirect';
 
 /**
  * PublicRoute Component
- * Redirects authenticated users to the home page (or dashboard)
+ * Redirects authenticated users to the page they came from (if one was saved)
+ * or the home page,
  * preventing them from accessing public-only routes like Login/Register.
  * Shows nothing while auth state is being determined.
  */
@@ -18,7 +20,7 @@ export const PublicRoute = () => {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/" replace />;
+    return <Navigate to={getPostAuthRedirect() ?? '/'} replace />;
   }
 
   return <Outlet />;

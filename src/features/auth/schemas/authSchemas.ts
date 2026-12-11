@@ -81,9 +81,15 @@ export const registerSchema = z
         // Allow null / undefined / empty FileList (file not selected)
         if (!files) return true;
         if (files instanceof FileList && files.length === 0) return true;
-        // If a file is provided, validate PDF type
+        // If a file is provided, validate PDF type (with filename fallback for mobile browsers that omit MIME type)
         const file = files instanceof FileList ? files[0] : files;
-        return file && file.type === 'application/pdf';
+        if (!file) return false;
+        const isPdfMime = file.type === 'application/pdf';
+        const isPdfFallback =
+          (!file.type || file.type === 'application/octet-stream') &&
+          typeof file.name === 'string' &&
+          file.name.toLowerCase().endsWith('.pdf');
+        return isPdfMime || isPdfFallback;
       }, 'Only PDF files are allowed')
       .refine(files => {
         if (!files) return true;
