@@ -10,6 +10,7 @@ import { useBoard } from '@/shared/queries/board';
 import { useCategories, useCommittees } from '@/shared/queries/committees';
 import type { Committee } from '@/shared/types/committees.types';
 import Lenis from 'lenis';
+import { SEO } from '@/shared/components/SEO';
 
 export const CommitteesPage = () => {
   const [selectedCommitteeId, setSelectedCommitteeId] = useState<string | null>(
@@ -19,10 +20,10 @@ export const CommitteesPage = () => {
 
   const { data: boardData, isLoading: isLoadingBoard } = useBoard();
   const boardMembers = boardData?.members || [];
-  
+
   const { data: categoriesData, isLoading: isLoadingCategories } = useCategories();
   const categories = categoriesData?.categories || [];
-  
+
   const { data: committeesData, isLoading: isLoadingCommittees } = useCommittees();
   const committees = committeesData?.committees || [];
 
@@ -59,42 +60,48 @@ export const CommitteesPage = () => {
   }
 
   return (
-    <div className="bg-background ">
-      <PageHeroSection
-        eyebrow="Our Structure"
-        title="Committees & Structure"
-        description="Explore the organizational structure of IEEE Cairo University Student Branch. Discover our executive board, technical sections, chapters and affinity groups, and the teams behind every achievement."
+    <>
+      <SEO
+        title="Committees"
+        description="Explore the technical and non-technical committees driving IEEE CUSB."
       />
-      {/* Org chart — visible on md and above */}
-      <div className="hidden md:block">
-        <OrgChartView
-          boardMembers={boardMembers}
-          categories={categories}
-          committees={committees}
-          onViewDetails={handleViewDetails}
+      <div className="bg-background ">
+        <PageHeroSection
+          eyebrow="Our Structure"
+          title="Committees & Structure"
+          description="Explore the organizational structure of IEEE Cairo University Student Branch. Discover our executive board, technical sections, chapters and affinity groups, and the teams behind every achievement."
         />
-      </div>
-      {/* Browse by section — visible on mobile only */}
-      <div className="block md:hidden">
-        <TabbedView
-          boardMembers={boardMembers}
-          categories={categories}
-          committees={committees}
-          onViewDetails={handleViewDetails}
-        />
-      </div>
-      
-      <ChaptersSection />
-      
-      {/* Hardcoded Dev Team Section */}
-      <DevTeamSection />
+        {/* Org chart — visible on md and above */}
+        <div className="hidden md:block">
+          <OrgChartView
+            boardMembers={boardMembers}
+            categories={categories}
+            committees={committees}
+            onViewDetails={handleViewDetails}
+          />
+        </div>
+        {/* Browse by section — visible on mobile only */}
+        <div className="block md:hidden">
+          <TabbedView
+            boardMembers={boardMembers}
+            categories={categories}
+            committees={committees}
+            onViewDetails={handleViewDetails}
+          />
+        </div>
 
-      {/* Modal overlays on top when a committee is clicked */}
-      <CommitteeDetailModal
-        committeeId={selectedCommitteeId}
-        onClose={handleCloseModal}
-      />
-    </div>
+        <ChaptersSection />
+
+        {/* Hardcoded Dev Team Section */}
+        <DevTeamSection />
+
+        {/* Modal overlays on top when a committee is clicked */}
+        <CommitteeDetailModal
+          committeeId={selectedCommitteeId}
+          onClose={handleCloseModal}
+        />
+      </div>
+    </>
   );
 };
 

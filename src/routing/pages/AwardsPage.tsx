@@ -6,6 +6,7 @@ import { useTheme } from '@/shared/hooks/useTheme';
 import { AwardSparkles } from '../../features/awards/components/AwardSparkles';
 import AwardDetailModal from '@/features/awards/components/AwardDetailModal';
 import type { Award } from '@/shared/types/award.types';
+import { SEO } from '@/shared/components/SEO';
 
 export const AwardsPage = () => {
   const { isDark } = useTheme();
@@ -15,6 +16,10 @@ export const AwardsPage = () => {
 
   return (
     <>
+      <SEO
+        title="Awards & Achievements"
+        description="Celebrating IEEE CUSB's regional and global awards and student achievements."
+      />
       <PageHeroSection
         eyebrow="Awards & Recognition"
         title="A Legacy of Excellence"
@@ -31,25 +36,38 @@ export const AwardsPage = () => {
             </div>
           ) : isError ? (
             <div className="flex items-center justify-center min-h-[300px]">
-              <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p
+                className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+              >
                 Failed to load awards. Please try again later.
               </p>
             </div>
           ) : !awards || awards.length === 0 ? (
             <div className="flex items-center justify-center min-h-[300px]">
-              <p className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+              <p
+                className={`text-lg ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
+              >
                 No awards to display yet.
               </p>
             </div>
           ) : (
             awards.map((award, i) => (
-              <TrophyRow key={award.id} award={award} index={i} darkMode={isDark} onClick={() => setSelectedAward(award)} />
+              <TrophyRow
+                key={award.id}
+                award={award}
+                index={i}
+                darkMode={isDark}
+                onClick={() => setSelectedAward(award)}
+              />
             ))
           )}
         </div>
       </section>
 
-      <AwardDetailModal award={selectedAward} onClose={() => setSelectedAward(null)} />
+      <AwardDetailModal
+        award={selectedAward}
+        onClose={() => setSelectedAward(null)}
+      />
     </>
   );
 };
