@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ieee-cusb",
+  "name": "ieee-cusb-frontend",
   "compatibility_date": "2026-07-11",
   "observability": {
     "enabled": true
@@ -11,10 +11,5 @@
   },
   "compatibility_flags": [
     "nodejs_compat"
-  ],
-  "env": {
-    "dev": {
-      "name": "ieee-cusb-dev"
-    }
-  }
+  ]
 }
