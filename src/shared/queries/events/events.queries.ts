@@ -16,6 +16,7 @@ import type {
   PaginationParams,
   PaginatedEventsResponse,
 } from '@/shared/types/events.types';
+import type { RegistrationAnswers } from '@/shared/types/common';
 
 type EventsCache =
   | PaginatedEventsResponse
@@ -210,59 +211,53 @@ export const useDeleteEvent = () => {
 };
 
 /**
+ * Hook to fetch registration questions for an event
+ */
+export const useEventQuestions = (eventId: string, enabled: boolean = false) => {
+  return useQuery({
+    queryKey: QUERY_KEYS.EVENTS.QUESTIONS(eventId),
+    queryFn: () => eventsApi.getEventQuestions(eventId),
+    enabled: enabled && !!eventId,
+  });
+};
+
+export type RegisterForEventVariables =
+  | string
+  | { eventId: string; answers?: RegistrationAnswers };
+
+const resolveEventId = (variables: RegisterForEventVariables): string =>
+  typeof variables === 'string' ? variables : variables.eventId;
+
+/**
  * Hook to register for an event
  */
 export const useRegisterForEvent = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (eventId: string) => eventsApi.registerForEvent(eventId),
+    mutationFn: (variables: RegisterForEventVariables) => {
+      if (typeof variables === 'string') {
+        return eventsApi.registerForEvent(variables);
+      }
+      return eventsApi.registerForEvent(variables.eventId, variables.answers);
+    },
 
-    onMutate: async (eventId: string) => {
-      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
-      await queryClient.cancelQueries({
-        queryKey: QUERY_KEYS.EVENTS.ONE(eventId),
-      });
-
-      const previousEvent = queryClient.getQueryData<Event>(
-        QUERY_KEYS.EVENTS.ONE(eventId)
-      );
-      const previousEvents =
-        queryClient.getQueriesData<EventsCache>(eventListQueryFilter);
-
+    onSuccess: (_, variables) => {
+      const eventId = resolveEventId(variables);
       queryClient.setQueryData<Event>(QUERY_KEYS.EVENTS.ONE(eventId), old =>
         old ? updateSingleEventRegistration(old, eventId, true) : old
       );
-
       queryClient.setQueriesData<EventsCache>(eventListQueryFilter, old =>
         updateEventRegistrationState(old, eventId, true)
       );
-
-      return { previousEvent, previousEvents };
-    },
-
-    onError: (error: any, eventId, context) => {
-      if (context?.previousEvent) {
-        queryClient.setQueryData(
-          QUERY_KEYS.EVENTS.ONE(eventId),
-          context.previousEvent
-        );
-      }
-      context?.previousEvents?.forEach(([queryKey, previousEvents]) => {
-        queryClient.setQueryData(queryKey, previousEvents);
-      });
-
-      const message =
-        error?.response?.data?.message || 'Failed to register for event.';
-      toast.error(message);
-    },
-
-    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
       toast.success('Successfully registered for the event!');
     },
 
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message || 'Failed to register for event.';
+      toast.error(message);
     },
   });
 };

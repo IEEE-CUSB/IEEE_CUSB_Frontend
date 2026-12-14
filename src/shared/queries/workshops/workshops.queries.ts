@@ -13,6 +13,7 @@ import type {
 } from '@/shared/types/workshops.types';
 import { PaginationParams } from '@/shared/types/auth.types';
 import type { InfiniteData } from '@tanstack/react-query';
+import type { RegistrationAnswers } from '@/shared/types/common';
 
 // ==========================================
 // INSTRUCTORS
@@ -425,49 +426,46 @@ export const useBulkRegisterToWorkshop = () => {
   });
 };
 
+export const useWorkshopQuestions = (
+  id: string,
+  enabled: boolean = false
+) => {
+  return useQuery({
+    queryKey: QUERY_KEYS.WORKSHOPS.QUESTIONS(id),
+    queryFn: () => api.getWorkshopQuestions(id),
+    enabled: enabled && !!id,
+  });
+};
+
+export type RegisterWorkshopVariables =
+  | string
+  | { id: string; answers?: RegistrationAnswers };
+
+const resolveWorkshopId = (variables: RegisterWorkshopVariables): string =>
+  typeof variables === 'string' ? variables : variables.id;
+
 export const useRegisterWorkshop = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (id: string) => api.registerToWorkshop(id),
-    onMutate: async (workshopId: string) => {
-      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.WORKSHOPS.ALL });
-      await queryClient.cancelQueries({
-        queryKey: QUERY_KEYS.WORKSHOPS.ONE(workshopId),
-      });
-
-      const previousWorkshop = queryClient.getQueryData<Workshop>(
-        QUERY_KEYS.WORKSHOPS.ONE(workshopId)
-      );
-      const previousWorkshops =
-        queryClient.getQueriesData<WorkshopsCache>(workshopListQueryFilter);
-
+    mutationFn: (variables: RegisterWorkshopVariables) => {
+      if (typeof variables === 'string') {
+        return api.registerToWorkshop(variables);
+      }
+      return api.registerToWorkshop(variables.id, variables.answers);
+    },
+    onSuccess: (_, variables) => {
+      const workshopId = resolveWorkshopId(variables);
       queryClient.setQueryData<Workshop>(
         QUERY_KEYS.WORKSHOPS.ONE(workshopId),
         old => (old ? updateSingleWorkshopRegistration(old, workshopId, true) : old)
       );
-
       queryClient.setQueriesData<WorkshopsCache>(workshopListQueryFilter, old =>
         updateWorkshopRegistrationState(old, workshopId, true)
       );
-
-      return { previousWorkshop, previousWorkshops };
-    },
-    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.WORKSHOPS.ALL });
       toast.success('Successfully registered for the workshop');
     },
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.WORKSHOPS.ALL });
-    },
-    onError: (error: any, workshopId, context) => {
-      if (context?.previousWorkshop) {
-        queryClient.setQueryData(
-          QUERY_KEYS.WORKSHOPS.ONE(workshopId),
-          context.previousWorkshop
-        );
-      }
-      context?.previousWorkshops?.forEach(([queryKey, previousWorkshops]) => {
-        queryClient.setQueryData(queryKey, previousWorkshops);
-      });
+    onError: (error: any) => {
       toast.error(
         error?.response?.data?.message || 'Failed to register for workshop'
       );

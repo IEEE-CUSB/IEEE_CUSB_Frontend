@@ -207,10 +207,12 @@ export const deleteVacancyImage = async (
 
 export const uploadApplicationFile = async (
   file: File
-): Promise<{ url: string }> => {
+): Promise<{ url: string; public_id: string }> => {
   const formData = new FormData();
   formData.append('file', file);
-  const response = await apiClient.post<ApiResponse<{ url: string }>>(
+  const response = await apiClient.post<
+    ApiResponse<{ url: string; public_id: string }>
+  >(
     '/recruitment/applications/upload',
     formData,
     { timeout: UPLOAD_TIMEOUT_MS }
@@ -255,8 +257,10 @@ export const decideSharedApplication = async (
   token: string,
   applicationId: string,
   data: SharedApplicationDecision
-): Promise<{ id: string; status: string }> => {
-  const response = await apiClient.patch<ApiResponse<{ id: string; status: string }>>(
+): Promise<{ id: string; status: 'ACCEPTED' | 'REJECTED' }> => {
+  const response = await apiClient.patch<
+    ApiResponse<{ id: string; status: 'ACCEPTED' | 'REJECTED' }>
+  >(
     `/recruitment/shared-applications/${token}/${applicationId}/status`,
     data
   );

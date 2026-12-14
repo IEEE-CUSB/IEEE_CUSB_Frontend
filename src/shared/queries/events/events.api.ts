@@ -12,6 +12,10 @@ import type {
   PaginatedEventsResponse,
   PaginatedRegistrationsResponse,
 } from '@/shared/types/events.types';
+import type {
+  RegistrationAnswers,
+  RegistrationQuestion,
+} from '@/shared/types/common';
 
 /**
  * Events API Service
@@ -128,11 +132,27 @@ export const eventsApi = {
   },
 
   /**
+   * Get registration questions for an event
+   */
+  getEventQuestions: async (
+    eventId: string
+  ): Promise<RegistrationQuestion[]> => {
+    const response = await apiClient.get<EventApiResponse<RegistrationQuestion[]>>(
+      API_ENDPOINTS.EVENTS.GET_QUESTIONS(eventId)
+    );
+    return response.data.data;
+  },
+
+  /**
    * Register for an event
    */
-  registerForEvent: async (eventId: string): Promise<EventRegistration> => {
+  registerForEvent: async (
+    eventId: string,
+    answers?: RegistrationAnswers
+  ): Promise<EventRegistration> => {
     const response = await apiClient.post<EventApiResponse<EventRegistration>>(
-      API_ENDPOINTS.EVENTS.REGISTER(eventId)
+      API_ENDPOINTS.EVENTS.REGISTER(eventId),
+      answers ? { answers } : undefined
     );
     return response.data.data;
   },

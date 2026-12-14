@@ -56,6 +56,7 @@ export interface Application {
   id: string;
   user_id: string;
   vacancy_id: string;
+  vacancy?: Pick<Vacancy, 'id' | 'title'> | null;
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
   extra_data: ApplicationExtraData;
   created_at: string;
