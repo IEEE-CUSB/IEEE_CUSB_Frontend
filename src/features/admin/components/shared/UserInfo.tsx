@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   FiAward,
+  FiBriefcase,
   FiDownload,
   FiEye,
   FiFileText,
@@ -14,7 +15,10 @@ import {
 import { User } from '@/shared/types/auth.types';
 import { ApplicationExtraData } from '@/shared/types/recruitment.types';
 import { apiClient } from '@/shared/config/api.config';
-import { usersApi } from '@/shared/queries/users/users.queries';
+import {
+  usersApi,
+  useGetAdminUserApplications,
+} from '@/shared/queries/users/users.queries';
 import toast from 'react-hot-toast';
 
 interface UserInfoProps {
@@ -22,12 +26,15 @@ interface UserInfoProps {
   onClose: () => void;
   User?: User;
   extraDetails?: ApplicationExtraData;
+  currentApplicationId?: string;
   side?: 'left' | 'right';
   width?: string;
 }
 
 const value = (input: string | number | null | undefined) =>
-  input === null || input === undefined || input === '' ? 'Not provided' : String(input);
+  input === null || input === undefined || input === ''
+    ? 'Not provided'
+    : String(input);
 
 const hasCv = (user?: User) => Boolean(user?.cv_file_key || user?.cv_url);
 
@@ -36,12 +43,22 @@ export default function UserInfo({
   onClose,
   User,
   extraDetails,
+  currentApplicationId,
   side = 'right',
   width = 'min(92vw, 820px)',
 }: UserInfoProps) {
-    const [cvLoading, setCvLoading] = useState<'view' | 'download' | null>(null);
+  const [cvLoading, setCvLoading] = useState<'view' | 'download' | null>(null);
   const [activeTab, setActiveTab] = useState<'info' | 'responses'>('info');
   const [downloadingFile, setDownloadingFile] = useState<string | null>(null);
+  const {
+    data: userApplications,
+    isLoading: isLoadingUserApplications,
+    isError: isUserApplicationsError,
+  } = useGetAdminUserApplications(User?.id || '', isOpen && !!User);
+  const otherVacancyApplications =
+    userApplications?.vacancyApplications.filter(
+      application => application.id !== currentApplicationId
+    ) ?? [];
 
   const handleDownloadApplicationFile = async (fileUrl: string) => {
     // If it's a Cloudinary link or external link, open directly
@@ -280,6 +297,49 @@ export default function UserInfo({
                             );
                           })}
                         </div>
+                      </div>
+
+                      <div className="rounded-2xl border border-border bg-background/70 p-4 sm:p-5">
+                        <div className="flex items-center gap-2 text-base sm:text-lg font-semibold text-foreground">
+                          <FiBriefcase className="h-5 w-5 text-primary shrink-0" />
+                          Other Vacancy Applications
+                        </div>
+                        {isLoadingUserApplications ? (
+                          <p className="mt-3 text-sm text-muted-foreground">
+                            Loading applications…
+                          </p>
+                        ) : isUserApplicationsError ? (
+                          <p className="mt-3 text-sm text-destructive">
+                            Could not load this user’s other applications.
+                          </p>
+                        ) : otherVacancyApplications.length > 0 ? (
+                          <ul className="mt-4 space-y-3">
+                            {otherVacancyApplications.map(application => (
+                              <li
+                                key={application.id}
+                                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-card/60 p-3"
+                              >
+                                <span
+                                  className="min-w-0 truncate text-sm font-medium text-foreground"
+                                  title={
+                                    application.vacancy?.title ||
+                                    application.vacancy_id
+                                  }
+                                >
+                                  {application.vacancy?.title ||
+                                    `ID: ${application.vacancy_id.split('-')[0]}`}
+                                </span>
+                                <span className="shrink-0 rounded-md border border-primary/20 bg-primary/10 px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-primary">
+                                  {application.status}
+                                </span>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : (
+                          <p className="mt-3 text-sm text-muted-foreground">
+                            No other vacancy applications.
+                          </p>
+                        )}
                       </div>
                     </div>
 

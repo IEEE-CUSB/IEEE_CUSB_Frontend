@@ -135,6 +135,7 @@ export const MobileVacancyApplicationsCard: React.FC<
         onClose={() => setMenuOpen(false)}
         User={application?.user}
         extraDetails={application?.extra_data}
+        currentApplicationId={application?.id}
         width="min(100vw, 420px)"
       />
     </div>

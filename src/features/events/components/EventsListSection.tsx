@@ -1,3 +1,4 @@
+import { getRegistrationStatus } from '@/shared/utils/registrationStatus';
 import { useState } from 'react';
 import { EventsFilterBar } from './EventsFilterBar';
 import { EventCard } from './EventCard';
@@ -62,6 +63,7 @@ const transformEvent = (event: Event) => {
     categoryBadge: (event.category?.name || 'Technical').toUpperCase(),
     image: event.image_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
     is_registered: event.is_registered,
+    registration_status: getRegistrationStatus(event),
     registration_id: event.registration_id,
   };
 };

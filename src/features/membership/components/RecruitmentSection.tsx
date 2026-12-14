@@ -1,3 +1,4 @@
+import { readAnswer } from '@/shared/utils/applicationAnswers';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -421,7 +422,9 @@ export const RecruitmentSection = () => {
                                   isDark ? 'text-white' : 'text-gray-900'
                                 }`}
                               >
-                                {vacancy?.title || 'Unknown Role'}
+                                {app.vacancy?.title ||
+                                  vacancy?.title ||
+                                  'Unknown Role'}
                               </h4>
                               <span
                                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold border uppercase ${getStatusColor(
@@ -435,13 +438,20 @@ export const RecruitmentSection = () => {
                               const firstAnswerKey = Object.keys(
                                 app.extra_data || {}
                               )[0];
-                              const firstAnswer = firstAnswerKey
-                                ? app.extra_data[firstAnswerKey]
+                              const first = firstAnswerKey
+                                ? readAnswer(
+                                    firstAnswerKey,
+                                    app.extra_data[firstAnswerKey]
+                                  )
                                 : null;
+                              const firstAnswer = first?.answer ?? null;
                               const firstQuestionText =
                                 vacancy?.questions?.find(
                                   q => q.id === firstAnswerKey
-                                )?.question_text;
+                                )?.question_text ??
+                                (first && first.question !== firstAnswerKey
+                                  ? first.question
+                                  : undefined);
                               return firstAnswerKey &&
                                 firstAnswer &&
                                 typeof firstAnswer === 'string' ? (
@@ -468,7 +478,9 @@ export const RecruitmentSection = () => {
                                   onClick={() =>
                                     handleRevokeClick(
                                       app.id,
-                                      vacancy?.title || 'this vacancy'
+                                      app.vacancy?.title ||
+                                        vacancy?.title ||
+                                        'this vacancy'
                                     )
                                   }
                                   disabled={revokeMutation.isPending}
