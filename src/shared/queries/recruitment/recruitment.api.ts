@@ -207,10 +207,12 @@ export const deleteVacancyImage = async (
 
 export const uploadApplicationFile = async (
   file: File
-): Promise<{ url: string }> => {
+): Promise<{ url: string; public_id: string }> => {
   const formData = new FormData();
   formData.append('file', file);
-  const response = await apiClient.post<ApiResponse<{ url: string }>>(
+  const response = await apiClient.post<
+    ApiResponse<{ url: string; public_id: string }>
+  >(
     '/recruitment/applications/upload',
     formData,
     { timeout: UPLOAD_TIMEOUT_MS }

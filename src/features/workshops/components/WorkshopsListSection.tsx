@@ -1,3 +1,4 @@
+import { getRegistrationStatus } from '@/shared/utils/registrationStatus';
 import { useState } from 'react';
 import { useWorkshops } from '@/shared/queries/workshops';
 import { Pagination } from '@/shared/components/ui/Pagination';
@@ -66,6 +67,7 @@ const transformWorkshop = (workshop: Workshop) => {
       workshop.image_url ||
       'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
     is_registered: workshop.is_registered,
+    registration_status: getRegistrationStatus(workshop),
     registration_id: workshop.registration_id,
   };
 };

@@ -243,7 +243,8 @@ export const RegistrationQuestionsModal: React.FC<
         if (pendingFile) {
           try {
             const res = await uploadApplicationFile(pendingFile);
-            finalAnswers[q.id] = res.url;
+            // The backend expects the stored file key, not its URL
+            finalAnswers[q.id] = res.public_id;
           } catch {
             toast.error('Failed to upload file for a question.');
             setIsUploadingFiles(false);

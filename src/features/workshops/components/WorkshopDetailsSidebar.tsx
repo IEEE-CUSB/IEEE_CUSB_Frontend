@@ -1,3 +1,4 @@
+import type { RegistrationStatus } from '@/shared/utils/registrationStatus';
 import { motion } from 'framer-motion';
 import {
   HiCalendar,
@@ -30,6 +31,7 @@ interface WorkshopDetailsSidebarProps {
   workshopId: string | number;
   workshopTitle?: string;
   isRegistered?: boolean;
+  registrationStatus?: RegistrationStatus | null;
   registrationId?: string;
   capacity?: number;
   remainingSpots?: number;
@@ -46,6 +48,7 @@ export const WorkshopDetailsSidebar = ({
   workshopId,
   workshopTitle = 'Workshop',
   isRegistered,
+  registrationStatus,
   capacity,
   remainingSpots,
   isFull,
@@ -89,6 +92,11 @@ export const WorkshopDetailsSidebar = ({
   };
 
   const isPending = isCheckingQuestions || isRegistering || isCancelling;
+
+  const isAwaitingApproval =
+    !!isRegistered && registrationStatus === 'pending';
+
+  const isRejected = registrationStatus === 'rejected';
 
   // Check if workshops have valid dates
   const isValidDate = (dateString: string) => {
@@ -483,8 +491,12 @@ export const WorkshopDetailsSidebar = ({
               darkMode ? 'text-white' : 'text-gray-900'
             }`}
           >
-            {isRegistered
+            {isAwaitingApproval
+              ? 'Waiting for approval'
+              : isRegistered
               ? 'You are registered!'
+              : isRejected
+              ? 'Registration not accepted'
               : !isRegistrationOpen
                 ? 'Registration Closed'
                 : 'Secure your spot'}
@@ -512,7 +524,11 @@ export const WorkshopDetailsSidebar = ({
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <p className="font-medium">Registration Confirmed</p>
+                <p className="font-medium">
+                  {isAwaitingApproval
+                    ? 'Registration received. An admin will review it.'
+                    : 'Registration Confirmed'}
+                </p>
               </div>
 
               <button
@@ -540,16 +556,18 @@ export const WorkshopDetailsSidebar = ({
               <button
                 onClick={handleRegister}
                 className={`w-full font-semibold py-3 rounded-lg transition-all duration-200 transform disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 ${
-                  isFull || !isRegistrationOpen
+                  isFull || !isRegistrationOpen || isRejected
                     ? darkMode
                       ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
                       : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                     : 'bg-primary hover:bg-primary/90 text-white hover:scale-[1.02]'
                 }`}
-                disabled={!isRegistrationOpen || isPending || isFull}
+                disabled={!isRegistrationOpen || isPending || isFull || isRejected}
               >
                 {isPending
                   ? 'Processing...'
+                  : isRejected
+                  ? 'Not Accepted'
                   : !isRegistrationOpen
                     ? 'Registration Closed'
                     : isFull

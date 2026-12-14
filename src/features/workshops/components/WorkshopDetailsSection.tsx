@@ -1,3 +1,4 @@
+import { getRegistrationStatus } from '@/shared/utils/registrationStatus';
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -22,6 +23,7 @@ const transformWorkshop = (workshop: Workshop) => ({
   registrationDeadline: workshop.registration_deadline,
   id: workshop.id,
   is_registered: workshop.is_registered,
+  registration_status: getRegistrationStatus(workshop),
   registration_id: workshop.registration_id,
   category: workshop.category?.name || 'Workshop',
   categoryBadge: (workshop.category?.name || 'Workshop').toUpperCase(),
@@ -160,6 +162,7 @@ export const WorkshopDetailsSection = () => {
                 workshopId={workshopData.id}
                 workshopTitle={workshopData.title}
                 isRegistered={workshopData.is_registered}
+                registrationStatus={workshopData.registration_status}
                 registrationId={workshopData.registration_id}
                 capacity={workshopData.capacity}
                 remainingSpots={workshopData.remainingSpots}

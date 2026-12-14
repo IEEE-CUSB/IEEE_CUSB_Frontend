@@ -1,3 +1,4 @@
+import { readAnswer } from '@/shared/utils/applicationAnswers';
 import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -513,24 +514,24 @@ export default function SharedApplicationsPage() {
                 <h3 className="font-semibold text-foreground">Form responses</h3>
                 {Object.keys(selectedExtraData).length > 0 ? (
                   <div className="mt-4 space-y-3">
-                    {Object.entries(selectedExtraData).map(
-                      ([question, answer]) => (
+                    {Object.entries(selectedExtraData).map(([key, raw]) => {
+                      const { question, answer, url } = readAnswer(key, raw);
+                      return (
                         <div
-                          key={question}
+                          key={key}
                           className="rounded-xl border border-border bg-background p-4"
                         >
                           <p className="text-sm font-semibold text-foreground">
                             {question}
                           </p>
-                          {typeof answer === 'string' &&
-                          /^https?:\/\//i.test(answer) ? (
+                          {url ? (
                             <a
                               className="mt-2 block break-all text-sm text-primary underline"
-                              href={answer}
+                              href={url}
                               target="_blank"
                               rel="noreferrer"
                             >
-                              {answer}
+                              {url}
                             </a>
                           ) : (
                             <p className="mt-2 break-words text-sm text-muted-foreground">
@@ -540,8 +541,8 @@ export default function SharedApplicationsPage() {
                             </p>
                           )}
                         </div>
-                      )
-                    )}
+                      );
+                    })}
                   </div>
                 ) : (
                   <p className="mt-3 text-sm text-muted-foreground">
