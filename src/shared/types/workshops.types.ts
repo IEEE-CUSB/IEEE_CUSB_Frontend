@@ -7,7 +7,7 @@ export interface WorkshopContent {
   subSection: string[];
 }
 
-export interface Instructor {
+interface Instructor {
   id: string;
   name: string;
   bio: string;
@@ -69,7 +69,7 @@ export interface WorkshopGalleryImage {
 /**
  * Workshop registration status enum
  */
-export enum WorkshopRegistrationStatus {
+enum WorkshopRegistrationStatus {
   PENDING = 'pending',
   REGISTERED = 'registered',
   WAITLISTED = 'waitlisted',
@@ -90,63 +90,6 @@ export interface WorkshopRegistration {
   created_at: string;
   updated_at: string;
   user?: User;
-}
-
-/**
- * Create Workshop Request DTO
- */
-export interface CreateWorkshopRequest {
-  title: string;
-  description: string;
-  category_id: string;
-  content: WorkshopContent[];
-  location: string;
-  start_time: string;
-  end_time: string;
-  capacity: number;
-  registration_deadline: string;
-  is_published?: boolean;
-  instructor_ids?: string[];
-}
-
-/**
- * Create Instructor Request DTO
- */
-export interface CreateInstructorRequest {
-  name: string;
-  bio: string;
-}
-
-/**
- * Update Instructor Request DTO
- */
-export interface UpdateInstructorRequest {
-  name?: string;
-  bio?: string;
-}
-
-/**
- * Update Workshop Request DTO (all fields optional)
- */
-export interface UpdateWorkshopRequest {
-  title?: string;
-  description?: string;
-  category_id?: string;
-  content?: WorkshopContent[];
-  location?: string;
-  start_time?: string;
-  end_time?: string;
-  capacity?: number;
-  registration_deadline?: string;
-  instructor_ids?: string[];
-  is_published?: boolean;
-}
-
-/**
- * Update Registration Status Request DTO
- */
-export interface UpdateRegistrationStatusRequest {
-  status: WorkshopRegistrationStatus;
 }
 
 /**
@@ -179,17 +122,6 @@ export interface PaginatedWorkshopsResponse {
   totalPages: number;
   count: number;
   message: string;
-}
-
-/**
- * Paginated Registrations Response
- */
-export interface PaginatedRegistrationsResponse {
-  data: WorkshopRegistration[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
 }
 
 // Default export for backward compatibility

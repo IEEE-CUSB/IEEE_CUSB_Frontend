@@ -50,7 +50,7 @@ export interface EventGalleryImage {
 /**
  * Event registration status enum
  */
-export enum EventRegistrationStatus {
+enum EventRegistrationStatus {
   REGISTERED = 'registered',
   WAITLISTED = 'waitlisted',
   CANCELLED = 'cancelled',
@@ -68,43 +68,6 @@ export interface EventRegistration {
   created_at: string;
   updated_at: string;
   user?: User;
-}
-
-/**
- * Create Event Request DTO
- */
-export interface CreateEventRequest {
-  title: string;
-  description: string;
-  category_id: string;
-  location: string;
-  start_time: string;
-  end_time: string;
-  capacity: number;
-  registration_deadline: string;
-  is_published?: boolean;
-}
-
-/**
- * Update Event Request DTO (all fields optional)
- */
-export interface UpdateEventRequest {
-  title?: string;
-  description?: string;
-  category_id?: string;
-  location?: string;
-  start_time?: string;
-  end_time?: string;
-  capacity?: number;
-  registration_deadline?: string;
-  is_published?: boolean;
-}
-
-/**
- * Update Registration Status Request DTO
- */
-export interface UpdateRegistrationStatusRequest {
-  status: EventRegistrationStatus;
 }
 
 /**
@@ -137,17 +100,6 @@ export interface PaginatedEventsResponse {
   totalPages: number;
   count: number;
   message: string;
-}
-
-/**
- * Paginated Registrations Response
- */
-export interface PaginatedRegistrationsResponse {
-  data: EventRegistration[];
-  total: number;
-  page: number;
-  limit: number;
-  totalPages: number;
 }
 
 // Default export for backward compatibility

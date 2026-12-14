@@ -17,13 +17,7 @@ export interface PaginatedResponse<T> {
 export type Society = 'MAIN' | 'CS' | 'RAS' | 'PES' | 'EMBS';
 export const SOCIETIES: Society[] = ['MAIN', 'CS', 'RAS', 'PES', 'EMBS'];
 
-export enum ApplicationStatus {
-  PENDING = 'PENDING',
-  ACCEPTED = 'ACCEPTED',
-  REJECTED = 'REJECTED',
-}
-
-export interface Question {
+interface Question {
   id?: string;
   type: 'TEXT' | 'LONG_TEXT' | 'MULTIPLE_CHOICE' | 'FILE';
   question_text: string;
@@ -48,7 +42,7 @@ export interface Vacancy {
   updated_at: string;
 }
 
-export interface ApplicationExtraData {
+interface ApplicationExtraData {
   [key: string]: any; // To support dynamic answers
 }
 
@@ -68,43 +62,3 @@ export interface ApplyToVacancyRequest {
   extra_data: ApplicationExtraData;
 }
 
-export interface AddVacancy {
-  title: string;
-  description: string;
-  is_open: boolean;
-  category_id?: string | null;
-  society?: Society | null;
-  questions?: Question[];
-}
-
-export interface UpdateVacancy {
-  title?: string;
-  description?: string;
-  is_open?: boolean;
-  category_id?: string | null;
-  society?: Society | null;
-  questions?: Question[];
-}
-
-export interface UpdateStatus {
-  status?: ApplicationStatus;
-  message?: string;
-}
-
-export interface GetAllApplicationsParams {
-  vacancyId: string;
-  society?: Society;
-  startDate?: string;
-  endDate?: string;
-  page?: number;
-  limit?: number;
-  [key: string]: any;
-}
-
-export interface ExportApplicationsParams {
-  vacancyId: string;
-  society?: Society;
-  startDate?: string;
-  endDate?: string;
-  [key: string]: any;
-}

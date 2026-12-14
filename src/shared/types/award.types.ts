@@ -27,31 +27,3 @@ export interface Award {
   updated_at: string;
 }
 
-export interface CreateAwardRequest {
-  title: string;
-  description: string;
-  won_count?: number;
-  years?: number[];
-  details?: Record<string, string>;
-  source?: AwardSource;
-}
-
-export interface UpdateAwardRequest {
-  title?: string;
-  description?: string;
-  won_count?: number;
-  years?: number[];
-  details?: Record<string, string>;
-  source?: AwardSource;
-}
-
-export interface AwardFormValues {
-  title: string;
-  description: string;
-  won_count: string;
-  years: string;
-  details: { year: string; text: string }[];
-  source: AwardSource;
-}
-
-export type AwardFormErrors = Partial<Record<keyof AwardFormValues, string>>;

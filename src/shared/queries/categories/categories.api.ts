@@ -23,23 +23,4 @@ export const categoriesApi = {
     );
     return response.data.data;
   },
-
-  createCategory: async (data: Partial<Category>): Promise<Category> => {
-    const response = await apiClient.post<{ message: string; data: { category: Category } }>(
-      API_ENDPOINTS.CATEGORIES.CREATE,
-      data
-    );
-    return response.data.data.category;
-  },
-
-  deleteCategory: async (id: string): Promise<void> => {
-    await apiClient.delete(API_ENDPOINTS.CATEGORIES.DELETE(id));
-  },
-
-  getCategoryUsage: async (id: string): Promise<number> => {
-    const response = await apiClient.get<{ message: string; data: { usageCount: number } }>(
-      `/admin/categories/${id}/usage`
-    );
-    return response.data.data.usageCount;
-  },
 };
