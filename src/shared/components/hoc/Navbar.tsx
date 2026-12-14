@@ -1,14 +1,12 @@
 import { Link, NavLink } from 'react-router-dom';
 import { FaUserCircle } from 'react-icons/fa';
 import { FiLogOut, FiUser, FiSettings } from 'react-icons/fi';
-import { MdAdminPanelSettings } from 'react-icons/md';
 import { HiSun, HiMoon } from 'react-icons/hi';
 import { useTheme } from '@/shared/hooks/useTheme';
 import logo from '@/assets/logo.png';
 import { useEffect, useState } from 'react';
 import { useAppSelector } from '@/shared/store/hooks';
 import { useLogout } from '@/shared/queries/auth';
-import { RoleName } from '@/shared/types/auth.types';
 
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
@@ -42,10 +40,6 @@ export const Navbar = () => {
             ? 'text-gray-300 hover:text-white'
             : 'text-gray-600 hover:text-primary'
     }`;
-
-  const isAdmin =
-    user?.role?.name === RoleName.ADMIN ||
-    user?.role?.name === RoleName.SUPER_ADMIN;
 
   return (
     <nav className="hidden md:block sticky top-5 z-50 mt-5">
@@ -199,20 +193,6 @@ export const Navbar = () => {
 
                   {/* Menu Items */}
                   <div className="py-2">
-                    {isAdmin && (
-                      <Link
-                        to="/admin"
-                        onClick={() => setShowUserMenu(false)}
-                        className={`flex items-center gap-3 px-4 py-2.5 transition-colors ${
-                          isDark
-                            ? 'text-gray-300 hover:bg-gray-800'
-                            : 'text-gray-700 hover:bg-gray-50'
-                        }`}
-                      >
-                        <MdAdminPanelSettings className="w-5 h-5 text-primary" />
-                        <span>Admin Panel</span>
-                      </Link>
-                    )}
                     <Link
                       to="/profile"
                       onClick={() => setShowUserMenu(false)}

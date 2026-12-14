@@ -26,7 +26,7 @@ import {
 import {
   ApplicationDecisionModal,
   type DecisionType,
-} from '@/features/admin/components/recruitmentAdminPanel/ApplicationDecisionModal';
+} from '@/features/membership/components/ApplicationDecisionModal';
 import { SharedDecisionPledgeModal } from '@/features/membership/components/SharedDecisionPledgeModal';
 import { useTheme } from '@/shared/hooks/useTheme';
 

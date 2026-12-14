@@ -9,12 +9,10 @@ import {
   FaUsers,
 } from 'react-icons/fa';
 import { FiSettings, FiLogOut, FiUser } from 'react-icons/fi'; // Additional icons
-import { MdAdminPanelSettings } from 'react-icons/md';
 import { HiSun, HiMoon } from 'react-icons/hi';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { useAppSelector } from '@/shared/store/hooks';
 import { useLogout } from '@/shared/queries/auth';
-import { RoleName } from '@/shared/types/auth.types';
 import logo from '@/assets/logo.png';
 
 export const MobileNavbar = () => {
@@ -24,9 +22,6 @@ export const MobileNavbar = () => {
   const navigate = useNavigate();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  const isAdmin =
-    user?.role?.name === RoleName.ADMIN ||
-    user?.role?.name === RoleName.SUPER_ADMIN;
 
   const handleLogout = () => {
     logout();
@@ -150,20 +145,6 @@ export const MobileNavbar = () => {
                     <FaUsers className="w-6 h-6 mb-2 text-primary" />
                     <span className="text-sm font-medium">Join Us</span>
                   </Link>
-                  {isAdmin && (
-                    <Link
-                      to="/admin"
-                      onClick={() => setIsMenuOpen(false)}
-                      className={`flex flex-col items-center justify-center p-4 rounded-xl transition-colors ${
-                        isDark
-                          ? 'bg-gray-800 hover:bg-gray-700'
-                          : 'bg-gray-50 hover:bg-gray-100'
-                      }`}
-                    >
-                      <MdAdminPanelSettings className="w-6 h-6 mb-2 text-primary" />
-                      <span className="text-sm font-medium">Admin Panel</span>
-                    </Link>
-                  )}
                   <Link
                     to="/settings"
                     onClick={() => setIsMenuOpen(false)}
