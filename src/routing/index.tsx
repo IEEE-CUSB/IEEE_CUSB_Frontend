@@ -19,6 +19,7 @@ import { WorkshopsPage } from './pages/WorkshopsPage';
 import { WorkshopDetailsPage } from './pages/WorkshopDetailsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import SharedApplicationsPage from './pages/SharedApplicationsPage';
+import SharedRegistrationsPage from './pages/SharedRegistrationsPage';
 /**
  * Application Routes Configuration
  * Using React Router v6 Data APIs (createBrowserRouter)
@@ -82,6 +83,10 @@ const routes: RouteObject[] = [
       {
         path: 'shared/applications/:token',
         element: <SharedApplicationsPage />,
+      },
+      {
+        path: 'shared/registrations/:token',
+        element: <SharedRegistrationsPage />,
       },
       // TODO: Legacy recruitment/vacancies/:id route kept for backward compatibility (users with old copied URLs). Remove this route later.
       {
