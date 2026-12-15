@@ -80,6 +80,15 @@ const getStatusClasses = (status: string) => {
   }
 };
 
+const formatDateTime = (value: string | Date) =>
+  new Date(value).toLocaleString(undefined, {
+    month: 'numeric',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
 export default function SharedApplicationsPage() {
   const { token = '' } = useParams();
   const [selected, setSelected] = useState<SharedApplication | null>(null);
@@ -216,13 +225,7 @@ export default function SharedApplicationsPage() {
                     Link expires
                   </p>
                   <p className="mt-1 text-sm font-semibold text-foreground">
-                    {new Date(data.expiresAt).toLocaleString(undefined, {
-                      month: 'numeric',
-                      day: 'numeric',
-                      year: 'numeric',
-                      hour: 'numeric',
-                      minute: '2-digit',
-                    })}
+                    {formatDateTime(data.expiresAt)}
                   </p>
                 </div>
               </div>
@@ -281,7 +284,7 @@ export default function SharedApplicationsPage() {
                         <td className="whitespace-nowrap px-5 py-4 text-muted-foreground sm:px-6">
                           <span className="inline-flex items-center gap-2">
                             <CalendarDays className="h-4 w-4" />
-                            {new Date(app.created_at).toLocaleDateString()}
+                            {formatDateTime(app.created_at)}
                           </span>
                         </td>
                         <td className="px-5 py-4 sm:px-6">
@@ -349,7 +352,7 @@ export default function SharedApplicationsPage() {
                     </h2>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {data.vacancy.title} · Applied{' '}
-                      {new Date(selected.created_at).toLocaleDateString()}
+                      {formatDateTime(selected.created_at)}
                     </p>
                   </div>
                 </div>
@@ -504,9 +507,7 @@ export default function SharedApplicationsPage() {
                             </p>
                             <p className="mt-1 text-xs text-muted-foreground">
                               Applied{' '}
-                              {new Date(
-                                application.created_at
-                              ).toLocaleDateString()}
+                              {formatDateTime(application.created_at)}
                             </p>
                           </div>
                           <span
