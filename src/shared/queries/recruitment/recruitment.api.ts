@@ -1,4 +1,5 @@
 import { apiClient, UPLOAD_TIMEOUT_MS } from '@/shared/config/api.config';
+import { downloadExcel } from '@/shared/utils/downloadExcel';
 import { API_ENDPOINTS } from '@/shared/constants/apiConstants';
 import type { Vacancy, Application, ApplyToVacancyRequest, ApiResponse, Society } from '@/shared/types/recruitment.types';
 import { PaginationParams } from '@/shared/types/auth.types';
@@ -72,6 +73,13 @@ export const getSharedApplicationCv = async (token: string, applicationId: strin
   const response = await apiClient.get<Blob>(`/recruitment/shared-applications/${token}/${applicationId}/cv`, { responseType: 'blob' });
   return response.data;
 };
+
+/** Downloads the shared vacancy's applications as an Excel file. */
+export const downloadSharedApplicationsExcel = (token: string) =>
+  downloadExcel(
+    `/recruitment/shared-applications/${token}/export/excel`,
+    'applications.xlsx'
+  );
 
 export interface SharedApplicationDecision {
   status: 'ACCEPTED' | 'REJECTED';

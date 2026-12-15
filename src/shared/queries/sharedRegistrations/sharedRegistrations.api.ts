@@ -1,4 +1,5 @@
 import { apiClient } from '@/shared/config/api.config';
+import { downloadExcel } from '@/shared/utils/downloadExcel';
 import type { ApiResponse } from '@/shared/types/recruitment.types';
 import type { SharedApplicationDecision } from '@/shared/queries/recruitment/recruitment.api';
 
@@ -57,20 +58,8 @@ export const getSharedRegistrationCv = async (
 };
 
 /** Downloads the registrations as an Excel file, named by the backend. */
-export const downloadSharedRegistrationsExcel = async (token: string) => {
-  const response = await apiClient.get<Blob>(`${base(token)}/export/excel`, {
-    responseType: 'blob',
-  });
-  const disposition = String(response.headers['content-disposition'] ?? '');
-  const fileName =
-    /filename="([^"]+)"/.exec(disposition)?.[1] ?? 'registrations.xlsx';
-  const url = URL.createObjectURL(response.data);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
-};
+export const downloadSharedRegistrationsExcel = (token: string) =>
+  downloadExcel(`${base(token)}/export/excel`, 'registrations.xlsx');
 
 export const decideSharedRegistration = async (
   token: string,

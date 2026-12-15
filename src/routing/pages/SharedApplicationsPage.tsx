@@ -8,6 +8,7 @@ import {
   Check,
   ChevronRight,
   Clock3,
+  Download,
   Eye,
   FileText,
   GraduationCap,
@@ -20,6 +21,7 @@ import {
 import toast from 'react-hot-toast';
 import {
   decideSharedApplication,
+  downloadSharedApplicationsExcel,
   getSharedApplicationCv,
   getSharedApplications,
 } from '@/shared/queries/recruitment/recruitment.api';
@@ -147,6 +149,18 @@ export default function SharedApplicationsPage() {
     retry: false,
   });
 
+  const [downloading, setDownloading] = useState(false);
+  const downloadExcel = async () => {
+    setDownloading(true);
+    try {
+      await downloadSharedApplicationsExcel(token);
+    } catch {
+      toast.error('Could not download the Excel file.');
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   const openCv = async (applicationId: string) => {
     const blob = await getSharedApplicationCv(token, applicationId);
     const url = URL.createObjectURL(blob);
@@ -238,9 +252,24 @@ export default function SharedApplicationsPage() {
               <div>
                 <h2 className="font-semibold text-foreground">Applicants</h2>
               </div>
-              <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
-                {data.applications.length} total
-              </span>
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium text-muted-foreground">
+                  {data.applications.length} total
+                </span>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-2 rounded-xl border border-primary/30 px-4 py-2 text-sm font-semibold text-primary transition-colors hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-60"
+                  onClick={() => void downloadExcel()}
+                  disabled={downloading || data.applications.length === 0}
+                >
+                  {downloading ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4" />
+                  )}
+                  Download Excel
+                </button>
+              </div>
             </div>
 
             {data.applications.length ? (
