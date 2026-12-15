@@ -12,7 +12,7 @@ export enum RoleName {
 /**
  * Role entity type
  */
-export interface Role {
+interface Role {
   id: string;
   name: RoleName;
   description: string | null;
@@ -182,19 +182,6 @@ export interface PaginationParams {
   limit?: number;
   search?: string;
   [key: string]: any;
-}
-
-/**
- * Paginated Users Response
- */
-export interface PaginatedUsersResponse {
-  data: User[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
 }
 
 export interface BackendPaginatedData {

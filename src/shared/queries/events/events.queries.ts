@@ -8,14 +8,8 @@ import type { InfiniteData } from '@tanstack/react-query';
 import toast from 'react-hot-toast';
 import { eventsApi } from './events.api';
 import { QUERY_KEYS } from '@/shared/constants/apiConstants';
-import type {
-  Event,
-  CreateEventRequest,
-  UpdateEventRequest,
-  UpdateRegistrationStatusRequest,
-  PaginationParams,
-  PaginatedEventsResponse,
-} from '@/shared/types/events.types';
+import type { Event, PaginationParams, PaginatedEventsResponse } from '@/shared/types/events.types';
+import type { RegistrationAnswers } from '@/shared/types/common';
 
 type EventsCache =
   | PaginatedEventsResponse
@@ -146,68 +140,22 @@ export const useEvent = (id: string, enabled: boolean = true) => {
 };
 
 /**
- * Hook to create a new event (Admin only)
+ * Hook to fetch registration questions for an event
  */
-export const useCreateEvent = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (data: CreateEventRequest) => eventsApi.createEvent(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
-      toast.success('Event created successfully!');
-    },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message || 'Failed to create event.';
-      toast.error(message);
-    },
+export const useEventQuestions = (eventId: string, enabled: boolean = false) => {
+  return useQuery({
+    queryKey: QUERY_KEYS.EVENTS.QUESTIONS(eventId),
+    queryFn: () => eventsApi.getEventQuestions(eventId),
+    enabled: enabled && !!eventId,
   });
 };
 
-/**
- * Hook to update an event (Admin only)
- */
-export const useUpdateEvent = () => {
-  const queryClient = useQueryClient();
+export type RegisterForEventVariables =
+  | string
+  | { eventId: string; answers?: RegistrationAnswers };
 
-  return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateEventRequest }) =>
-      eventsApi.updateEvent(id, data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
-      queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.EVENTS.ONE(variables.id),
-      });
-      toast.success('Event updated successfully!');
-    },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message || 'Failed to update event.';
-      toast.error(message);
-    },
-  });
-};
-
-/**
- * Hook to delete an event (Admin only)
- */
-export const useDeleteEvent = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id: string) => eventsApi.deleteEvent(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
-      toast.success('Event deleted successfully!');
-    },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message || 'Failed to delete event.';
-      toast.error(message);
-    },
-  });
-};
+const resolveEventId = (variables: RegisterForEventVariables): string =>
+  typeof variables === 'string' ? variables : variables.eventId;
 
 /**
  * Hook to register for an event
@@ -216,53 +164,29 @@ export const useRegisterForEvent = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (eventId: string) => eventsApi.registerForEvent(eventId),
+    mutationFn: (variables: RegisterForEventVariables) => {
+      if (typeof variables === 'string') {
+        return eventsApi.registerForEvent(variables);
+      }
+      return eventsApi.registerForEvent(variables.eventId, variables.answers);
+    },
 
-    onMutate: async (eventId: string) => {
-      await queryClient.cancelQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
-      await queryClient.cancelQueries({
-        queryKey: QUERY_KEYS.EVENTS.ONE(eventId),
-      });
-
-      const previousEvent = queryClient.getQueryData<Event>(
-        QUERY_KEYS.EVENTS.ONE(eventId)
-      );
-      const previousEvents =
-        queryClient.getQueriesData<EventsCache>(eventListQueryFilter);
-
+    onSuccess: (_, variables) => {
+      const eventId = resolveEventId(variables);
       queryClient.setQueryData<Event>(QUERY_KEYS.EVENTS.ONE(eventId), old =>
         old ? updateSingleEventRegistration(old, eventId, true) : old
       );
-
       queryClient.setQueriesData<EventsCache>(eventListQueryFilter, old =>
         updateEventRegistrationState(old, eventId, true)
       );
-
-      return { previousEvent, previousEvents };
-    },
-
-    onError: (error: any, eventId, context) => {
-      if (context?.previousEvent) {
-        queryClient.setQueryData(
-          QUERY_KEYS.EVENTS.ONE(eventId),
-          context.previousEvent
-        );
-      }
-      context?.previousEvents?.forEach(([queryKey, previousEvents]) => {
-        queryClient.setQueryData(queryKey, previousEvents);
-      });
-
-      const message =
-        error?.response?.data?.message || 'Failed to register for event.';
-      toast.error(message);
-    },
-
-    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
       toast.success('Successfully registered for the event!');
     },
 
-    onSettled: () => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
+    onError: (error: any) => {
+      const message =
+        error?.response?.data?.message || 'Failed to register for event.';
+      toast.error(message);
     },
   });
 };
@@ -322,151 +246,5 @@ export const useCancelRegistration = () => {
   });
 };
 
-/**
- * Hook to get event registrations (Admin only)
- */
-export const useEventRegistrations = (
-  eventId: string,
-  params: PaginationParams,
-  enabled: boolean = true
-) => {
-  return useQuery({
-    queryKey: [
-      ...QUERY_KEYS.EVENTS.REGISTRATIONS(eventId),
-      params.page,
-      params.limit,
-    ],
-    queryFn: () => eventsApi.getEventRegistrations(eventId, params),
-    enabled: enabled && !!eventId,
-    staleTime: 2 * 60 * 1000, // 2 minutes
-  });
-};
-
-/**
- * Hook to update registration status (Admin only)
- */
-export const useUpdateRegistrationStatus = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({
-      eventId,
-      registrationId,
-      data,
-    }: {
-      eventId: string;
-      registrationId: string;
-      data: UpdateRegistrationStatusRequest;
-    }) => eventsApi.updateRegistrationStatus(eventId, registrationId, data),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.EVENTS.REGISTRATIONS(variables.eventId),
-      });
-      toast.success('Registration status updated successfully!');
-    },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message ||
-        'Failed to update registration status.';
-      toast.error(message);
-    },
-  });
-};
-
 // ─── Event Image Hooks ──────────────────────────────────────────────────────
 
-/**
- * Hook to upload/replace primary event image (Admin only)
- */
-export const useUploadEventImage = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, file }: { id: string; file: File }) =>
-      eventsApi.uploadEventImage(id, file),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
-      queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.EVENTS.ONE(variables.id),
-      });
-      toast.success('Event image uploaded successfully!');
-    },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message || 'Failed to upload event image.';
-      toast.error(message);
-    },
-  });
-};
-
-/**
- * Hook to delete primary event image (Admin only)
- */
-export const useDeleteEventImage = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id: string) => eventsApi.deleteEventImage(id),
-    onSuccess: updatedEvent => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
-      queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.EVENTS.ONE(updatedEvent.id),
-      });
-      toast.success('Event image deleted successfully!');
-    },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message || 'Failed to delete event image.';
-      toast.error(message);
-    },
-  });
-};
-
-/**
- * Hook to upload event gallery images (Admin only)
- */
-export const useUploadEventGallery = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ id, files }: { id: string; files: File[] }) =>
-      eventsApi.uploadEventGallery(id, files),
-    onSuccess: (_, variables) => {
-      // Invalidate both the list and the single event so event.images stays fresh
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
-      queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.EVENTS.ONE(variables.id),
-      });
-      toast.success('Gallery images uploaded successfully!');
-    },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message || 'Failed to upload gallery images.';
-      toast.error(message);
-    },
-  });
-};
-
-/**
- * Hook to delete a single gallery image (Admin only)
- */
-export const useDeleteEventGalleryImage = () => {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ eventId, imageId }: { eventId: string; imageId: string }) =>
-      eventsApi.deleteEventGalleryImage(eventId, imageId),
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
-      queryClient.invalidateQueries({
-        queryKey: QUERY_KEYS.EVENTS.ONE(variables.eventId),
-      });
-      toast.success('Gallery image deleted successfully!');
-    },
-    onError: (error: any) => {
-      const message =
-        error?.response?.data?.message || 'Failed to delete gallery image.';
-      toast.error(message);
-    },
-  });
-};

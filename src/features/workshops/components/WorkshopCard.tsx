@@ -1,3 +1,5 @@
+import type { MouseEvent as ReactMouseEvent } from 'react';
+import type { RegistrationStatus } from '@/shared/utils/registrationStatus';
 import { motion } from 'framer-motion';
 import { HiCalendar, HiLocationMarker, HiClock } from 'react-icons/hi';
 import { useNavigate } from 'react-router-dom';
@@ -7,6 +9,8 @@ import {
   useCancelWorkshopRegistration,
 } from '@/shared/queries/workshops';
 import { RoleName } from '@/shared/types/auth.types';
+import { RegistrationQuestionsModal } from '@/shared/components/RegistrationQuestionsModal';
+import { useRegistrationWithQuestions } from '@/shared/hooks/useRegistrationWithQuestions';
 
 interface WorkshopCardProps {
   workshop: {
@@ -22,6 +26,7 @@ interface WorkshopCardProps {
     image: string;
     description: string;
     is_registered?: boolean;
+    registration_status?: RegistrationStatus | null;
     registration_id?: string;
     remainingSpots?: number;
     is_full?: boolean;
@@ -43,26 +48,40 @@ export const WorkshopCard = ({
     user?.role?.name === RoleName.ADMIN ||
     user?.role?.name === RoleName.SUPER_ADMIN;
 
-  const { mutate: register, isPending: isRegistering } = useRegisterWorkshop();
+  const { mutateAsync: register, isPending: isRegistering } =
+    useRegisterWorkshop();
   const { mutate: cancelRegistration, isPending: isCancelling } =
     useCancelWorkshopRegistration();
+
+  const workshopId = workshop.id.toString();
+  const {
+    isModalOpen: isQuestionsModalOpen,
+    closeModal: closeQuestionsModal,
+    questions,
+    isCheckingQuestions,
+    handleStartRegistration,
+    handleSubmitAnswers,
+  } = useRegistrationWithQuestions({
+    entityId: workshopId,
+    entityType: 'workshop',
+    isAuthenticated,
+    onRegister: answers => register(answers ? { id: workshopId, answers } : workshopId),
+  });
 
   const isRegistrationClosed = workshop.registrationDeadline
     ? new Date() > new Date(workshop.registrationDeadline)
     : false;
 
-  const isPending = isRegistering || isCancelling;
+  const isPending = isCheckingQuestions || isRegistering || isCancelling;
 
-  const handleRegister = (e: React.MouseEvent) => {
+  const isRejected = workshop.registration_status === 'rejected';
+
+  const handleRegister = (e: ReactMouseEvent) => {
     e.stopPropagation();
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-    register(workshop.id.toString());
+    void handleStartRegistration();
   };
 
-  const handleCancelRegistration = (e: React.MouseEvent) => {
+  const handleCancelRegistration = (e: ReactMouseEvent) => {
     e.stopPropagation();
     if (workshop.id) {
       cancelRegistration(workshop.id.toString());
@@ -220,6 +239,18 @@ export const WorkshopCard = ({
                   </p>
                 )}
 
+              {workshop.registration_status === 'pending' && (
+                <p className="text-xs text-center mt-2 font-medium text-amber-600 dark:text-amber-400">
+                  Your registration is waiting for approval
+                </p>
+              )}
+
+              {workshop.registration_status === 'rejected' && (
+                <p className="text-xs text-center mt-2 font-medium text-red-600 dark:text-red-400">
+                  Your registration was not accepted
+                </p>
+              )}
+
               <motion.button
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
@@ -232,12 +263,12 @@ export const WorkshopCard = ({
                 disabled={
                   isPending ||
                   (!workshop.is_registered &&
-                    (workshop.is_full || isRegistrationClosed))
+                    (workshop.is_full || isRegistrationClosed || isRejected))
                 }
                 className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 hover:shadow-lg mt-2 ${
                   workshop.is_registered
                     ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30'
-                    : workshop.is_full || isRegistrationClosed
+                    : workshop.is_full || isRegistrationClosed || isRejected
                       ? darkMode
                         ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
                         : 'bg-gray-100 text-gray-400 cursor-not-allowed'
@@ -248,7 +279,9 @@ export const WorkshopCard = ({
                   ? 'Processing...'
                   : workshop.is_registered
                     ? 'Cancel Registration'
-                    : isRegistrationClosed
+                    : isRejected
+                      ? 'Not Accepted'
+                      : isRegistrationClosed
                       ? 'Registration Closed'
                       : workshop.is_full
                         ? 'Workshop Full'
@@ -258,6 +291,16 @@ export const WorkshopCard = ({
           )}
         </div>
       </div>
+
+      <RegistrationQuestionsModal
+        isOpen={isQuestionsModalOpen}
+        onClose={closeQuestionsModal}
+        entityTitle={workshop.title}
+        entityType="workshop"
+        questions={questions}
+        isSubmitting={isRegistering}
+        onSubmit={handleSubmitAnswers}
+      />
     </motion.div>
   );
 };

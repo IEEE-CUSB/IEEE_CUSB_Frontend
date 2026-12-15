@@ -1,3 +1,4 @@
+import type { RegistrationStatus } from '@/shared/utils/registrationStatus';
 import { motion } from 'framer-motion';
 import {
   HiCalendar,
@@ -6,7 +7,6 @@ import {
   HiUserCircle,
   HiExclamation,
 } from 'react-icons/hi';
-import { useNavigate } from 'react-router-dom';
 import { useAppSelector } from '@/shared/store/hooks';
 import {
   useRegisterForEvent,
@@ -14,6 +14,8 @@ import {
 } from '@/shared/queries/events';
 import { RoleName } from '@/shared/types/auth.types';
 import { format } from 'date-fns/format';
+import { RegistrationQuestionsModal } from '@/shared/components/RegistrationQuestionsModal';
+import { useRegistrationWithQuestions } from '@/shared/hooks/useRegistrationWithQuestions';
 
 interface EventDetailsSidebarProps {
   startTime: string;
@@ -26,7 +28,9 @@ interface EventDetailsSidebarProps {
   };
   registrationDeadline: string;
   eventId: string | number;
+  eventTitle?: string;
   isRegistered?: boolean;
+  registrationStatus?: RegistrationStatus | null;
   registrationId?: string;
   capacity?: number;
   remainingSpots?: number;
@@ -41,29 +45,43 @@ export const EventDetailsSidebar = ({
   instructor,
   registrationDeadline,
   eventId,
+  eventTitle = 'Event',
   isRegistered,
+  registrationStatus,
   capacity,
   remainingSpots,
   isFull,
   darkMode,
 }: EventDetailsSidebarProps) => {
-  const navigate = useNavigate();
   const { isAuthenticated, user } = useAppSelector(state => state.auth);
 
   const isAdmin =
     user?.role?.name === RoleName.ADMIN ||
     user?.role?.name === RoleName.SUPER_ADMIN;
 
-  const { mutate: register, isPending: isRegistering } = useRegisterForEvent();
+  const { mutateAsync: register, isPending: isRegistering } =
+    useRegisterForEvent();
   const { mutate: cancelRegistration, isPending: isCancelling } =
     useCancelRegistration();
 
+  const eventIdStr = eventId.toString();
+  const {
+    isModalOpen: isQuestionsModalOpen,
+    closeModal: closeQuestionsModal,
+    questions,
+    isCheckingQuestions,
+    handleStartRegistration,
+    handleSubmitAnswers,
+  } = useRegistrationWithQuestions({
+    entityId: eventIdStr,
+    entityType: 'event',
+    isAuthenticated,
+    onRegister: answers =>
+      register(answers ? { eventId: eventIdStr, answers } : eventIdStr),
+  });
+
   const handleRegister = () => {
-    if (!isAuthenticated) {
-      navigate('/login');
-      return;
-    }
-    register(eventId.toString());
+    void handleStartRegistration();
   };
 
   const handleCancelRegistration = () => {
@@ -72,7 +90,12 @@ export const EventDetailsSidebar = ({
     }
   };
 
-  const isPending = isRegistering || isCancelling;
+  const isPending = isCheckingQuestions || isRegistering || isCancelling;
+
+  const isAwaitingApproval =
+    !!isRegistered && registrationStatus === 'pending';
+
+  const isRejected = registrationStatus === 'rejected';
 
   // Check if events have valid dates
   const isValidDate = (dateString: string) => {
@@ -461,7 +484,7 @@ export const EventDetailsSidebar = ({
               darkMode ? 'text-white' : 'text-gray-900'
             }`}
           >
-            {isRegistered ? 'You are registered!' : !isRegistrationOpen ? 'Registration Closed' : 'Secure your spot'}
+            {isAwaitingApproval ? 'Waiting for approval' : isRegistered ? 'You are registered!' : isRejected ? 'Registration not accepted' : !isRegistrationOpen ? 'Registration Closed' : 'Secure your spot'}
           </h2>
 
           {isRegistered ? (
@@ -486,7 +509,11 @@ export const EventDetailsSidebar = ({
                     d="M5 13l4 4L19 7"
                   />
                 </svg>
-                <p className="font-medium">Registration Confirmed</p>
+                <p className="font-medium">
+                  {isAwaitingApproval
+                    ? 'Registration received. An admin will review it.'
+                    : 'Registration Confirmed'}
+                </p>
               </div>
 
               <button
@@ -514,16 +541,18 @@ export const EventDetailsSidebar = ({
               <button
                 onClick={handleRegister}
                 className={`w-full font-semibold py-3 rounded-lg transition-all duration-200 transform disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 ${
-                  isFull || !isRegistrationOpen
+                  isFull || !isRegistrationOpen || isRejected
                     ? darkMode
                       ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
                       : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                     : 'bg-primary hover:bg-primary/90 text-white hover:scale-[1.02]'
                 }`}
-                disabled={!isRegistrationOpen || isPending || isFull}
+                disabled={!isRegistrationOpen || isPending || isFull || isRejected}
               >
                 {isPending
                   ? 'Processing...'
+                  : isRejected
+                  ? 'Not Accepted'
                   : !isRegistrationOpen
                     ? 'Registration Closed'
                     : isFull
@@ -565,6 +594,16 @@ export const EventDetailsSidebar = ({
           )}
         </motion.div>
       )}
+
+      <RegistrationQuestionsModal
+        isOpen={isQuestionsModalOpen}
+        onClose={closeQuestionsModal}
+        entityTitle={eventTitle}
+        entityType="event"
+        questions={questions}
+        isSubmitting={isRegistering}
+        onSubmit={handleSubmitAnswers}
+      />
     </div>
   );
 };

@@ -230,16 +230,3 @@ export const ApplicationDecisionModal: React.FC<ApplicationDecisionModalProps> =
   );
 };
 
-export interface AcceptApplicationModalProps
-  extends Omit<ApplicationDecisionModalProps, 'decision'> {}
-
-export const AcceptApplicationModal: React.FC<AcceptApplicationModalProps> = (
-  props
-) => <ApplicationDecisionModal {...props} decision="ACCEPTED" />;
-
-export interface RejectApplicationModalProps
-  extends Omit<ApplicationDecisionModalProps, 'decision'> {}
-
-export const RejectApplicationModal: React.FC<RejectApplicationModalProps> = (
-  props
-) => <ApplicationDecisionModal {...props} decision="REJECTED" />;

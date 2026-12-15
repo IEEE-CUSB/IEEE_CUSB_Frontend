@@ -7,12 +7,6 @@ export enum MemberRole {
   MEMBER = 'member',
 }
 
-export const MEMBER_ROLE_LABELS: Record<MemberRole, string> = {
-  [MemberRole.HEAD]: 'Head',
-  [MemberRole.VICE_HEAD]: 'Vice Head',
-  [MemberRole.MEMBER]: 'Member',
-};
-
 // ── Categories ──────────────────────────────────────────────
 
 export interface CommitteeCategory {
@@ -21,16 +15,6 @@ export interface CommitteeCategory {
   description: string;
   created_at: string;
   updated_at: string;
-}
-
-export interface CreateCategory {
-  name: string;
-  description: string;
-}
-
-export interface UpdateCategory {
-  name?: string;
-  description?: string;
 }
 
 // ── Committees ──────────────────────────────────────────────
@@ -46,21 +30,9 @@ export interface Committee {
   members?: CommitteeMember[];
 }
 
-export interface CreateCommittee {
-  name: string;
-  about: string;
-  category_id: string;
-}
-
-export interface UpdateCommittee {
-  name?: string;
-  about?: string;
-  category_id?: string;
-}
-
 // ── Committee Members ───────────────────────────────────────
 
-export interface CommitteeMember {
+interface CommitteeMember {
   id: string;
   committee_id: string;
   name: string;
@@ -69,22 +41,6 @@ export interface CommitteeMember {
   image_url?: string;
   created_at: string;
   updated_at: string;
-}
-
-export interface AddCommitteeMember {
-  committee_id: string;
-  name: string;
-  email: string;
-  role: MemberRole;
-  image_url?: string;
-}
-
-export interface UpdateCommitteeMember {
-  committee_id?: string;
-  name?: string;
-  email?: string;
-  role?: MemberRole;
-  image_url?: string;
 }
 
 // ── Board Members ───────────────────────────────────────────
@@ -102,30 +58,6 @@ export interface BoardMember {
   display_order: number;
   created_at: string;
   updated_at: string;
-}
-
-export interface CreateBoardMember {
-  name: string;
-  email: string;
-  role: string;
-  image_url?: string;
-  bio?: string;
-  linkedin?: string;
-  github?: string;
-  twitter?: string;
-  display_order?: number;
-}
-
-export interface UpdateBoardMember {
-  name?: string;
-  email?: string;
-  role?: string;
-  image_url?: string;
-  bio?: string;
-  linkedin?: string;
-  github?: string;
-  twitter?: string;
-  display_order?: number;
 }
 
 // ── API Response ────────────────────────────────────────────
