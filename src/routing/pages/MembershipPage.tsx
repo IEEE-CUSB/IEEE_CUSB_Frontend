@@ -5,6 +5,7 @@ import { MembershipHeroSection } from '@/features/membership/components/Membersh
 import { WhyJoinSection } from '@/features/membership/components/WhyJoinSection';
 import { MembershipBenefitsSection } from '@/features/membership/components/MembershipBenefitsSection';
 import { RecruitmentSection } from '@/features/membership/components/RecruitmentSection';
+import { SEO } from '@/shared/components/SEO';
 
 export const MembershipPage = () => {
   const lenisRef = useRef<Lenis | null>(null);
@@ -24,12 +25,18 @@ export const MembershipPage = () => {
   };
 
   return (
-    <div className="bg-background">
-      <MembershipHeroSection onJoinClick={handleScrollToPositions} />
-      <WhyJoinSection />
-      <MembershipBenefitsSection />
-      <RecruitmentSection />
-    </div>
+    <>
+      <SEO
+        title="Join IEEE CUSB"
+        description="Become a member of IEEE Cairo University Student Branch and kickstart your technical journey."
+      />
+      <div className="bg-background">
+        <MembershipHeroSection onJoinClick={handleScrollToPositions} />
+        <WhyJoinSection />
+        <MembershipBenefitsSection />
+        <RecruitmentSection />
+      </div>
+    </>
   );
 };
 

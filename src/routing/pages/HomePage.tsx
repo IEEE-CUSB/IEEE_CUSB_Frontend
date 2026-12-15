@@ -6,6 +6,7 @@ import { UpcomingEventsSection } from '@/features/home/components/UpcomingEvents
 import { AboutIEEESection } from '@/features/home/components/AboutIEEESection';
 import { EmpoweringSection } from '@/features/home/components/EmpoweringSection';
 import { TeamSection } from '@/features/home/components/TeamSection';
+import { SEO } from '@/shared/components/SEO';
 
 export const HomePage = () => {
   // Initialize smooth scroll
@@ -27,16 +28,22 @@ export const HomePage = () => {
   }, []);
 
   return (
-    <div className="bg-background">
-      <HeroSection
-        activeCardIndex={activeCardIndex}
-        onCardExpand={setActiveCardIndex}
+    <>
+      <SEO
+        title="IEEE CUSB"
+        description="Official website of IEEE Cairo University Student Branch — empowering students through technical workshops, events, and innovation."
       />
-      <StatsSection />
-      <AboutIEEESection />
-      <UpcomingEventsSection />
-      <EmpoweringSection />
-      <TeamSection />
-    </div>
+      <div className="bg-background">
+        <HeroSection
+          activeCardIndex={activeCardIndex}
+          onCardExpand={setActiveCardIndex}
+        />
+        <StatsSection />
+        <AboutIEEESection />
+        <UpcomingEventsSection />
+        <EmpoweringSection />
+        <TeamSection />
+      </div>
+    </>
   );
 };

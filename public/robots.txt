@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin/
+Disallow: /profile
+Disallow: /settings
+Disallow: /shared/
+Disallow: /recruitment/
+
+Sitemap: https://ieeecusb.org/sitemap.xml
