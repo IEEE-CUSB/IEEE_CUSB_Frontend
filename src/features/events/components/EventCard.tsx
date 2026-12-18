@@ -8,6 +8,7 @@ import {
   useRegisterForEvent,
   useCancelRegistration,
 } from '@/shared/queries/events';
+import { CardImage } from '@/shared/components/CardImage';
 import { RoleName } from '@/shared/types/auth.types';
 import { RegistrationQuestionsModal } from '@/shared/components/RegistrationQuestionsModal';
 import { useRegistrationWithQuestions } from '@/shared/hooks/useRegistrationWithQuestions';
@@ -90,15 +91,15 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
     switch (category.toLowerCase()) {
       case 'technical':
         return darkMode
-          ? 'bg-blue-900/40 text-blue-300'
+          ? 'bg-blue-900/90 text-blue-200'
           : 'bg-blue-100 text-blue-700';
       case 'non-technical':
         return darkMode
-          ? 'bg-purple-900/40 text-purple-300'
+          ? 'bg-purple-900/90 text-purple-200'
           : 'bg-purple-100 text-purple-700';
       case 'social':
         return darkMode
-          ? 'bg-orange-900/40 text-orange-300'
+          ? 'bg-orange-900/90 text-orange-200'
           : 'bg-orange-100 text-orange-700';
       default:
         return darkMode
@@ -111,7 +112,7 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
     switch (status.toLowerCase()) {
       case 'upcoming':
         return darkMode
-          ? 'bg-green-900/40 text-green-300'
+          ? 'bg-green-900/90 text-green-200'
           : 'bg-green-100 text-green-700';
       case 'completed':
         return darkMode
@@ -139,17 +140,11 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
       }}
       className={`rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 h-full flex flex-col group ${
         darkMode ? 'bg-gray-800 shadow-blue-900/5' : 'bg-white'
-      } ${event.status === 'Completed' ? 'opacity-75' : ''}`}
+      }`}
     >
       {/* Event Image */}
-      <div className="relative h-40 overflow-hidden bg-gray-200">
-        <img
-          src={event.image}
-          alt={event.title}
-          className={`w-full h-full object-cover transition-transform duration-200 ease-out group-hover:scale-110 ${
-            event.status === 'Completed' ? 'grayscale' : ''
-          }`}
-        />
+      <div className="relative aspect-[3/2] overflow-hidden bg-gray-200">
+        <CardImage src={event.image} alt={event.title} />
         {/* Badges */}
         <div className="absolute top-3 left-3 flex gap-2 z-10">
           <span
