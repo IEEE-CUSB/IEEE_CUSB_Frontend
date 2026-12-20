@@ -28,7 +28,7 @@ export const WorkshopsFilterBar = ({
       }`}
     >
       {/* Filters Group - Horizontal Scroll on Mobile */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 -mx-1 px-1 no-scrollbar md:overflow-visible">
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 md:pb-0 -mx-1 px-1 scrollbar-hide md:overflow-visible">
         <motion.button
           onClick={() => onFilterChange('All')}
           whileHover={{ scale: 1.05 }}

@@ -103,7 +103,7 @@ export const EventsListSection = () => {
   if (isLoading) {
     return (
       <section className="py-24 relative overflow-hidden bg-white dark:bg-gray-900 transition-colors duration-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
           <EventsFilterBar
             activeFilter={activeCategoryId}
             onFilterChange={setActiveCategoryId}
@@ -153,7 +153,7 @@ export const EventsListSection = () => {
       <section
         className={`py-16 transition-colors duration-300 ${isDark ? 'bg-gray-900' : 'bg-background'}`}
       >
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center py-12">
             <p className="text-red-500 text-lg mb-4 font-medium transition-colors duration-300">
               Failed to load events. Please try again later.
@@ -175,7 +175,7 @@ export const EventsListSection = () => {
     <section
       className={`py-8 md:py-16 transition-colors duration-300 ${isDark ? 'bg-gray-900' : 'bg-background'}`}
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Filter, Search and Sort Bar */}
         <EventsFilterBar
           activeFilter={activeCategoryId}

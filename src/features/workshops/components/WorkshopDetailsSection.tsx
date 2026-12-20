@@ -143,16 +143,21 @@ export const WorkshopDetailsSection = () => {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
             onClick={() => navigate('/workshops')}
-            className="inline-flex items-center gap-2 px-4 py-2 mb-6 text-gray-600 hover:text-gray-900 transition-colors group"
+            className={`inline-flex items-center gap-2 py-2 mb-4 md:px-4 md:mb-6 transition-colors group ${
+              isDark
+                ? 'text-gray-300 hover:text-white'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
           >
             <HiArrowLeft className="w-5 h-5 transition-transform group-hover:-translate-x-1" />
             <span className="font-medium">Back to workshops</span>
           </motion.button>
 
           {/* Main Content Grid */}
-          <div className="grid lg:grid-cols-3 gap-8">
-            {/* Left Column */}
-            <div className="lg:col-span-2 space-y-8">
+          <div className="grid lg:grid-cols-3 gap-6 md:gap-8">
+            {/* Left Column. On phones the sidebar (dates and registration) comes
+                right after the banner, before the long text. */}
+            <div className="contents lg:block lg:col-span-2 lg:space-y-8">
               <WorkshopDetailsBanner
                 title={workshopData.title}
                 description={workshopData.description}
@@ -162,22 +167,24 @@ export const WorkshopDetailsSection = () => {
                 darkMode={isDark}
               />
 
-              <WorkshopDetailsContent
-                about={workshopData.about}
-                content={workshopData.content}
-                learningPoints={workshopData.learningPoints}
-                prerequisites={workshopData.prerequisites}
-                darkMode={isDark}
-              />
+              <div className="order-2 min-w-0 space-y-6 md:space-y-8">
+                <WorkshopDetailsContent
+                  about={workshopData.about}
+                  content={workshopData.content}
+                  learningPoints={workshopData.learningPoints}
+                  prerequisites={workshopData.prerequisites}
+                  darkMode={isDark}
+                />
 
-              {/* Gallery — sourced directly from workshop.images */}
-              {galleryImages.length > 0 && (
-                <WorkshopGallery images={galleryImages} darkMode={isDark} />
-              )}
+                {/* Gallery — sourced directly from workshop.images */}
+                {galleryImages.length > 0 && (
+                  <WorkshopGallery images={galleryImages} darkMode={isDark} />
+                )}
+              </div>
             </div>
 
             {/* Right Column - Sidebar */}
-            <div className="lg:col-span-1">
+            <div className="order-1 min-w-0 lg:col-span-1">
               <div className="lg:sticky lg:top-24">
                 <WorkshopDetailsSidebar
                   startTime={workshopData.startTime}

@@ -4,8 +4,9 @@ interface CardImageProps {
 }
 
 /**
- * Shows the whole image without cropping it. A blurred copy
- * fills whatever space is left when the image has another shape.
+ * Shows the whole image without cropping it. On phones the box takes the
+ * image's own shape; on wider screens the parent sets the shape, and a blurred
+ * copy fills whatever space is left.
  */
 export const CardImage = ({ src, alt }: CardImageProps) => (
   <>
@@ -18,7 +19,7 @@ export const CardImage = ({ src, alt }: CardImageProps) => (
     <img
       src={src}
       alt={alt}
-      className="relative w-full h-full object-contain"
+      className="relative w-full h-auto max-h-[28rem] object-contain sm:h-full sm:max-h-none"
     />
   </>
 );

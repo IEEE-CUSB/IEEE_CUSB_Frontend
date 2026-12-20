@@ -137,7 +137,7 @@ export const WorkshopDetailsContent = ({
                         {section.sectionTitle}
                       </span>
                       <HiChevronDown
-                        className={`w-5 h-5 transition-transform duration-200 ${
+                        className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
                           isOpen ? 'rotate-180' : ''
                         } ${darkMode ? 'text-gray-300' : 'text-gray-500'}`}
                       />

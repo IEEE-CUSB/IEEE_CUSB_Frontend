@@ -105,7 +105,7 @@ export const WorkshopCard = ({
           : 'bg-orange-100 text-orange-700';
       default:
         return darkMode
-          ? 'bg-gray-800 text-gray-300'
+          ? 'bg-gray-700 text-gray-200'
           : 'bg-gray-100 text-gray-700';
     }
   };
@@ -118,11 +118,11 @@ export const WorkshopCard = ({
           : 'bg-green-100 text-green-700';
       case 'completed':
         return darkMode
-          ? 'bg-gray-800 text-gray-300'
+          ? 'bg-gray-700 text-gray-200'
           : 'bg-gray-100 text-gray-700';
       default:
         return darkMode
-          ? 'bg-gray-800 text-gray-300'
+          ? 'bg-gray-700 text-gray-200'
           : 'bg-gray-100 text-gray-700';
     }
   };
@@ -145,29 +145,31 @@ export const WorkshopCard = ({
       }`}
     >
       {/* Workshop Image */}
-      <div className="relative aspect-[3/2] overflow-hidden bg-gray-200">
+      <div className="relative min-h-16 sm:aspect-[2/1] overflow-hidden bg-gray-200">
         <CardImage src={workshop.image} alt={workshop.title} />
-        {/* Badges */}
-        <div className="absolute top-3 left-3 flex gap-2 z-10">
-          <span
-            className={`px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm ${getCategoryColor(typeof workshop.category === "string" ? workshop.category : (workshop.category?.name || ""))} transition-all duration-200`}
-          >
-            {workshop.categoryBadge}
-          </span>
-          <span
-            className={`px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm ${getStatusColor(workshop.status)} transition-all duration-200`}
-          >
-            {workshop.statusBadge}
-          </span>
-        </div>
       </div>
 
       {/* Workshop Content */}
       <div className="p-4 flex-1 flex flex-col">
+        {/* Badges */}
+        <div className="flex flex-wrap gap-2 mb-3">
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-semibold ${getCategoryColor(typeof workshop.category === "string" ? workshop.category : (workshop.category?.name || ""))} transition-all duration-200`}
+          >
+            {workshop.categoryBadge}
+          </span>
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(workshop.status)} transition-all duration-200`}
+          >
+            {workshop.statusBadge}
+          </span>
+        </div>
         <h3
           className={`text-lg font-bold mb-2 group-hover:text-primary transition-colors duration-300 ${
             workshop.status === 'Completed'
-              ? 'text-gray-500'
+              ? darkMode
+                ? 'text-gray-300'
+                : 'text-gray-600'
               : darkMode
                 ? 'text-white'
                 : 'text-gray-900'
@@ -180,14 +182,14 @@ export const WorkshopCard = ({
           className={`space-y-1.5 mb-3 text-xs transition-colors duration-300 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}
         >
           <div className="flex items-center gap-2">
-            <HiCalendar className="w-4 h-4 text-primary" />
+            <HiCalendar className={`w-4 h-4 shrink-0 ${darkMode ? 'text-blue-400' : 'text-primary'}`} />
             <span>{workshop.date}</span>
             <span>•</span>
-            <HiClock className="w-4 h-4 text-primary" />
+            <HiClock className={`w-4 h-4 shrink-0 ${darkMode ? 'text-blue-400' : 'text-primary'}`} />
             <span>{workshop.time}</span>
           </div>
           <div className="flex items-start gap-2">
-            <HiLocationMarker className="w-4 h-4 text-primary mt-0.5" />
+            <HiLocationMarker className={`w-4 h-4 shrink-0 mt-0.5 ${darkMode ? 'text-blue-400' : 'text-primary'}`} />
             <span>{workshop.location}</span>
           </div>
         </div>

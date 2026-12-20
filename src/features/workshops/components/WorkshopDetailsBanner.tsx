@@ -34,7 +34,7 @@ export const WorkshopDetailsBanner = ({
           : 'bg-orange-100 text-orange-700';
       default:
         return darkMode
-          ? 'bg-gray-800 text-gray-300'
+          ? 'bg-gray-700 text-gray-200'
           : 'bg-gray-100 text-gray-700';
     }
   };
@@ -44,33 +44,35 @@ export const WorkshopDetailsBanner = ({
       initial={{ opacity: 0, y: -20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className="relative rounded-3xl overflow-hidden shadow-2xl mb-8 bg-gray-900"
+      className={`relative rounded-3xl overflow-hidden shadow-lg md:shadow-2xl md:bg-gray-900 ${
+        darkMode ? 'bg-gray-800' : 'bg-white'
+      }`}
     >
       {/* Banner Image */}
-      <div className="relative h-[400px] overflow-hidden bg-gradient-to-br from-gray-800 to-gray-900">
+      <div className="relative md:h-[400px] overflow-hidden md:bg-gradient-to-br md:from-gray-800 md:to-gray-900">
         <motion.img
           initial={{ scale: 1.1 }}
           animate={{ scale: 1 }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
           src={image}
           alt={title}
-          className="w-full h-full object-cover opacity-80"
+          className="w-full h-auto max-h-[32rem] object-contain md:h-full md:max-h-none md:object-cover md:opacity-80"
         />
 
         {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
+        <div className="hidden md:block absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" />
 
         {/* Content */}
-        <div className="absolute inset-0 flex flex-col justify-end p-8 md:p-12">
+        <div className="flex flex-col p-5 md:absolute md:inset-0 md:justify-end md:p-12">
           {/* Category Badge */}
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="mb-4"
+            className="mb-3 md:mb-4"
           >
             <span
-              className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold backdrop-blur-md ${getCategoryColor(typeof category === "string" ? category : (category?.name || ""))}`}
+              className={`inline-flex items-center gap-2 px-3 py-1 md:px-4 md:py-2 rounded-full text-xs md:text-sm font-semibold backdrop-blur-md ${getCategoryColor(typeof category === "string" ? category : (category?.name || ""))}`}
             >
               <HiTag className="w-4 h-4" />
               {categoryBadge}
@@ -82,17 +84,19 @@ export const WorkshopDetailsBanner = ({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-4xl md:text-5xl font-bold text-white mb-4 leading-tight"
+            className={`text-2xl md:text-5xl font-bold md:text-white md:mb-4 leading-tight ${
+              darkMode ? 'text-white' : 'text-gray-900'
+            }`}
           >
             {title}
           </motion.h1>
 
-          {/* Description */}
+          {/* Description — phones already show it under "About" */}
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
-            className="text-lg text-gray-200 max-w-3xl leading-relaxed"
+            className="hidden md:block text-lg text-gray-200 max-w-3xl leading-relaxed"
           >
             {description}
           </motion.p>

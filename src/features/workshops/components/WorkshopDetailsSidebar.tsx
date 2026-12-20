@@ -444,10 +444,10 @@ export const WorkshopDetailsSidebar = ({
                     <img
                       src={instructor.avatar}
                       alt={instructor.name}
-                      className="w-12 h-12 rounded-full object-cover"
+                      className="w-12 h-12 shrink-0 rounded-full object-cover"
                     />
                   ) : (
-                    <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center">
+                    <div className="w-12 h-12 shrink-0 rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center">
                       <HiUserCircle className="w-8 h-8 text-white" />
                     </div>
                   )}

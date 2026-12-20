@@ -111,7 +111,7 @@ export const WorkshopsListSection = () => {
       <section
         className={`py-8 md:py-16 transition-colors duration-300 ${isDark ? 'bg-gray-900' : 'bg-background'}`}
       >
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <WorkshopsFilterBar
             activeFilter={activeCategoryId}
             onFilterChange={setActiveCategoryId}
@@ -162,7 +162,7 @@ export const WorkshopsListSection = () => {
       <section
         className={`py-16 transition-colors duration-300 ${isDark ? 'bg-gray-900' : 'bg-background'}`}
       >
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="text-center py-12">
             <p className="text-red-500 text-lg mb-4 font-medium transition-colors duration-300">
               Failed to load Workshops. Please try again later.
@@ -184,7 +184,7 @@ export const WorkshopsListSection = () => {
     <section
       className={`py-8 md:py-16 transition-colors duration-300 ${isDark ? 'bg-gray-900' : 'bg-background'}`}
     >
-      <div className="max-w-7xl mx-auto px-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Filter, Search and Sort Bar */}
         <WorkshopsFilterBar
           activeFilter={activeCategoryId}

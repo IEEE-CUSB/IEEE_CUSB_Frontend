@@ -103,7 +103,7 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
           : 'bg-orange-100 text-orange-700';
       default:
         return darkMode
-          ? 'bg-gray-800 text-gray-300'
+          ? 'bg-gray-700 text-gray-200'
           : 'bg-gray-100 text-gray-700';
     }
   };
@@ -116,11 +116,11 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
           : 'bg-green-100 text-green-700';
       case 'completed':
         return darkMode
-          ? 'bg-gray-800 text-gray-300'
+          ? 'bg-gray-700 text-gray-200'
           : 'bg-gray-100 text-gray-700';
       default:
         return darkMode
-          ? 'bg-gray-800 text-gray-300'
+          ? 'bg-gray-700 text-gray-200'
           : 'bg-gray-100 text-gray-700';
     }
   };
@@ -143,29 +143,31 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
       }`}
     >
       {/* Event Image */}
-      <div className="relative aspect-[3/2] overflow-hidden bg-gray-200">
+      <div className="relative min-h-16 sm:aspect-[3/2] overflow-hidden bg-gray-200">
         <CardImage src={event.image} alt={event.title} />
-        {/* Badges */}
-        <div className="absolute top-3 left-3 flex gap-2 z-10">
-          <span
-            className={`px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm ${getCategoryColor(typeof event.category === "string" ? event.category : (event.category?.name || ""))} transition-all duration-200`}
-          >
-            {event.categoryBadge}
-          </span>
-          <span
-            className={`px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-sm ${getStatusColor(event.status)} transition-all duration-200`}
-          >
-            {event.statusBadge}
-          </span>
-        </div>
       </div>
 
       {/* Event Content */}
       <div className="p-4 flex-1 flex flex-col">
+        {/* Badges */}
+        <div className="flex flex-wrap gap-2 mb-3">
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-semibold ${getCategoryColor(typeof event.category === "string" ? event.category : (event.category?.name || ""))} transition-all duration-200`}
+          >
+            {event.categoryBadge}
+          </span>
+          <span
+            className={`px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(event.status)} transition-all duration-200`}
+          >
+            {event.statusBadge}
+          </span>
+        </div>
         <h3
           className={`text-lg font-bold mb-2 group-hover:text-primary transition-colors duration-300 ${
             event.status === 'Completed'
-              ? 'text-gray-500'
+              ? darkMode
+                ? 'text-gray-300'
+                : 'text-gray-600'
               : darkMode
                 ? 'text-white'
                 : 'text-gray-900'
@@ -178,14 +180,14 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
           className={`space-y-1.5 mb-3 text-xs transition-colors duration-300 ${darkMode ? 'text-gray-300' : 'text-gray-600'}`}
         >
           <div className="flex items-center gap-2">
-            <HiCalendar className="w-4 h-4 text-primary" />
+            <HiCalendar className={`w-4 h-4 shrink-0 ${darkMode ? 'text-blue-400' : 'text-primary'}`} />
             <span>{event.date}</span>
             <span>•</span>
-            <HiClock className="w-4 h-4 text-primary" />
+            <HiClock className={`w-4 h-4 shrink-0 ${darkMode ? 'text-blue-400' : 'text-primary'}`} />
             <span>{event.time}</span>
           </div>
           <div className="flex items-start gap-2">
-            <HiLocationMarker className="w-4 h-4 text-primary mt-0.5" />
+            <HiLocationMarker className={`w-4 h-4 shrink-0 mt-0.5 ${darkMode ? 'text-blue-400' : 'text-primary'}`} />
             <span>{event.location}</span>
           </div>
         </div>

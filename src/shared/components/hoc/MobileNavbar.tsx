@@ -33,7 +33,9 @@ export const MobileNavbar = () => {
   const getNavLinkClass = (isActive: boolean) =>
     `flex flex-col items-center justify-center gap-1 transition-all duration-300 ${
       isActive
-        ? 'text-primary'
+        ? isDark
+          ? 'text-blue-400'
+          : 'text-primary'
         : isDark
           ? 'text-gray-400 hover:text-white'
           : 'text-gray-500 hover:text-primary'
