@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { HiArrowLeft } from 'react-icons/hi';
 import { useTheme } from '@/shared/hooks/useTheme';
-import { EventDetailsBanner } from './EventDetailsBanner';
+import { DetailsBanner } from '@/shared/components/DetailsBanner';
 import { EventDetailsSidebar } from './EventDetailsSidebar';
 import { EventDetailsContent } from './EventDetailsContent';
 import { EventGallery } from './EventGallery';
@@ -148,9 +148,8 @@ export const EventDetailsSection = () => {
             {/* Left Column. On phones the sidebar (dates and registration) comes
                 right after the banner, before the long text. */}
             <div className="contents lg:block lg:col-span-2 lg:space-y-8">
-              <EventDetailsBanner
+              <DetailsBanner
                 title={eventData.title}
-                description={eventData.description}
                 image={eventData.image}
                 category={eventData.category}
                 categoryBadge={eventData.categoryBadge}

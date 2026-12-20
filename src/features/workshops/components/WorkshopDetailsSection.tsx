@@ -9,7 +9,7 @@ import { useGetWorkshopById } from '@/shared/queries/workshops';
 import { WorkshopDetailsContent } from './WorkshopDetailsContent';
 import { WorkshopGallery } from './WorkshopGallery';
 import { WorkshopDetailsSidebar } from './WorkshopDetailsSidebar';
-import { WorkshopDetailsBanner } from './WorkshopDetailsBanner';
+import { DetailsBanner } from '@/shared/components/DetailsBanner';
 import { SEO } from '@/shared/components/SEO';
 import { formatMetaDescription } from '@/lib/utils';
 
@@ -158,9 +158,8 @@ export const WorkshopDetailsSection = () => {
             {/* Left Column. On phones the sidebar (dates and registration) comes
                 right after the banner, before the long text. */}
             <div className="contents lg:block lg:col-span-2 lg:space-y-8">
-              <WorkshopDetailsBanner
+              <DetailsBanner
                 title={workshopData.title}
-                description={workshopData.description}
                 image={workshopData.image}
                 category={workshopData.category}
                 categoryBadge={workshopData.categoryBadge}

@@ -5,6 +5,7 @@ import { EventCard } from './EventCard';
 import { useEvents } from '@/shared/queries/events';
 import { Pagination } from '@/shared/components/ui/Pagination';
 import type { Event } from '@/shared/types/events.types';
+import { useDebounce } from '@/shared/hooks/useDebounce';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { useGetCategories } from '@/shared/queries/categories/categories.queries';
 import { CategoryType } from '@/shared/types/category.types';
@@ -72,6 +73,8 @@ export const EventsListSection = () => {
   const { isDark } = useTheme();
   const [activeCategoryId, setActiveCategoryId] = useState<string>('All');
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
   const limit = 12;
 
   const { data: categoriesData } = useGetCategories({ type: CategoryType.EVENT, limit: 100 });
@@ -79,6 +82,7 @@ export const EventsListSection = () => {
   const { data, isLoading, isError, error, isFetching } = useEvents({
     page,
     limit,
+    search: debouncedSearch.trim() || undefined,
     category_id: activeCategoryId !== 'All' ? activeCategoryId : undefined,
   });
 
@@ -93,6 +97,17 @@ export const EventsListSection = () => {
 
   const filteredEvents = getFilteredEvents();
 
+  // A new search or category starts from the first page
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const handleFilterChange = (categoryId: string) => {
+    setActiveCategoryId(categoryId);
+    setPage(1);
+  };
+
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     // Scroll to top of the events section
@@ -106,7 +121,9 @@ export const EventsListSection = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
           <EventsFilterBar
             activeFilter={activeCategoryId}
-            onFilterChange={setActiveCategoryId}
+            onFilterChange={handleFilterChange}
+          search={search}
+          onSearchChange={handleSearchChange}
             darkMode={isDark}
             categories={categoriesData?.categories}
           />
@@ -179,7 +196,9 @@ export const EventsListSection = () => {
         {/* Filter, Search and Sort Bar */}
         <EventsFilterBar
           activeFilter={activeCategoryId}
-          onFilterChange={setActiveCategoryId}
+          onFilterChange={handleFilterChange}
+          search={search}
+          onSearchChange={handleSearchChange}
           darkMode={isDark}
           categories={categoriesData?.categories}
         />
@@ -190,7 +209,9 @@ export const EventsListSection = () => {
             <p
               className={`text-lg transition-colors duration-300 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}
             >
-              No events found. Check back later for upcoming events!
+              {debouncedSearch.trim()
+                ? 'No events match your search.'
+                : 'No events found. Check back later for upcoming events!'}
             </p>
           </div>
         ) : (

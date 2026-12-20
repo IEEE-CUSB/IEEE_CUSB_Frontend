@@ -99,6 +99,17 @@ export const WorkshopsListSection = () => {
 
   const filteredWorkshops = getFilteredWorkshops();
 
+  // A new search or category starts from the first page
+  const handleSearchChange = (value: string) => {
+    setSearch(value);
+    setPage(1);
+  };
+
+  const handleFilterChange = (categoryId: string) => {
+    setActiveCategoryId(categoryId);
+    setPage(1);
+  };
+
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     // Scroll to top of the workshops section
@@ -114,9 +125,9 @@ export const WorkshopsListSection = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <WorkshopsFilterBar
             activeFilter={activeCategoryId}
-            onFilterChange={setActiveCategoryId}
+            onFilterChange={handleFilterChange}
             search={search}
-            onSearchChange={setSearch}
+            onSearchChange={handleSearchChange}
             darkMode={isDark}
           />
 
@@ -188,9 +199,9 @@ export const WorkshopsListSection = () => {
         {/* Filter, Search and Sort Bar */}
         <WorkshopsFilterBar
           activeFilter={activeCategoryId}
-          onFilterChange={setActiveCategoryId}
+          onFilterChange={handleFilterChange}
           search={search}
-          onSearchChange={setSearch}
+          onSearchChange={handleSearchChange}
           darkMode={isDark}
         />
 

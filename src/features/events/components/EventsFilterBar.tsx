@@ -4,6 +4,8 @@ import type { Category } from '@/shared/types/category.types';
 interface EventsFilterBarProps {
   activeFilter: string;
   onFilterChange: (filter: string) => void;
+  search: string;
+  onSearchChange: (search: string) => void;
   darkMode?: boolean;
   categories?: Category[];
 }
@@ -11,6 +13,8 @@ interface EventsFilterBarProps {
 export const EventsFilterBar = ({
   activeFilter,
   onFilterChange,
+  search,
+  onSearchChange,
   darkMode,
   categories = [],
 }: EventsFilterBarProps) => {
@@ -74,6 +78,8 @@ export const EventsFilterBar = ({
         <div className="relative flex-1 md:w-64">
             <input
             type="text"
+            value={search}
+            onChange={e => onSearchChange(e.target.value)}
             placeholder="Search events..."
             className={`w-full px-4 py-2 pl-10 border-0 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-300 ${
                 darkMode
