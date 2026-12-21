@@ -31,6 +31,7 @@ interface WorkshopDetailsSidebarProps {
   workshopId: string | number;
   workshopTitle?: string;
   isRegistered?: boolean;
+  requiresCv?: boolean;
   registrationStatus?: RegistrationStatus | null;
   registrationId?: string;
   capacity?: number;
@@ -48,6 +49,7 @@ export const WorkshopDetailsSidebar = ({
   workshopId,
   workshopTitle = 'Workshop',
   isRegistered,
+  requiresCv,
   registrationStatus,
   capacity,
   remainingSpots,
@@ -76,6 +78,7 @@ export const WorkshopDetailsSidebar = ({
   } = useRegistrationWithQuestions({
     entityId: workshopIdStr,
     entityType: 'workshop',
+    requiresCv,
     isAuthenticated,
     onRegister: answers =>
       register(answers ? { id: workshopIdStr, answers } : workshopIdStr),

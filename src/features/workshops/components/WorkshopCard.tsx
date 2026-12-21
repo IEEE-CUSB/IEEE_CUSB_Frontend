@@ -27,6 +27,7 @@ interface WorkshopCardProps {
     image: string;
     description: string;
     is_registered?: boolean;
+    requires_cv?: boolean;
     registration_status?: RegistrationStatus | null;
     registration_id?: string;
     remainingSpots?: number;
@@ -65,6 +66,7 @@ export const WorkshopCard = ({
   } = useRegistrationWithQuestions({
     entityId: workshopId,
     entityType: 'workshop',
+    requiresCv: workshop.requires_cv,
     isAuthenticated,
     onRegister: answers => register(answers ? { id: workshopId, answers } : workshopId),
   });

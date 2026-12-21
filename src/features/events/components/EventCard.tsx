@@ -27,6 +27,7 @@ interface EventCardProps {
     image: string;
     description: string;
     is_registered?: boolean;
+    requires_cv?: boolean;
     registration_status?: RegistrationStatus | null;
     registration_id?: string;
     remainingSpots?: number;
@@ -61,6 +62,7 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
   } = useRegistrationWithQuestions({
     entityId: eventIdStr,
     entityType: 'event',
+    requiresCv: event.requires_cv,
     isAuthenticated,
     onRegister: answers =>
       register(answers ? { eventId: eventIdStr, answers } : eventIdStr),

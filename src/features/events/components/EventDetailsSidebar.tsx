@@ -30,6 +30,7 @@ interface EventDetailsSidebarProps {
   eventId: string | number;
   eventTitle?: string;
   isRegistered?: boolean;
+  requiresCv?: boolean;
   registrationStatus?: RegistrationStatus | null;
   registrationId?: string;
   capacity?: number;
@@ -47,6 +48,7 @@ export const EventDetailsSidebar = ({
   eventId,
   eventTitle = 'Event',
   isRegistered,
+  requiresCv,
   registrationStatus,
   capacity,
   remainingSpots,
@@ -75,6 +77,7 @@ export const EventDetailsSidebar = ({
   } = useRegistrationWithQuestions({
     entityId: eventIdStr,
     entityType: 'event',
+    requiresCv,
     isAuthenticated,
     onRegister: answers =>
       register(answers ? { eventId: eventIdStr, answers } : eventIdStr),

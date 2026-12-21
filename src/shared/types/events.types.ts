@@ -32,6 +32,7 @@ export interface Event {
   /** The current user's registration row (events) */
   registration?: { status?: string | null } | null;
   is_published?: boolean;
+  requires_cv?: boolean;
 }
 
 /**

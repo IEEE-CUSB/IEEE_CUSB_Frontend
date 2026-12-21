@@ -25,6 +25,7 @@ const transformEvent = (event: Event) => ({
   registrationDeadline: event.registration_deadline,
   id: event.id,
   is_registered: event.is_registered,
+  requires_cv: event.requires_cv,
   registration_status: getRegistrationStatus(event),
   registration_id: event.registration_id,
   category: event.category?.name || 'Workshop',
@@ -183,6 +184,7 @@ export const EventDetailsSection = () => {
                   eventId={eventData.id}
                 eventTitle={eventData.title}
                   isRegistered={eventData.is_registered}
+                  requiresCv={eventData.requires_cv}
                 registrationStatus={eventData.registration_status}
                   registrationId={eventData.registration_id}
                   capacity={eventData.capacity}

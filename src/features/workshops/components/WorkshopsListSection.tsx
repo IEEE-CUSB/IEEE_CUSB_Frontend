@@ -67,6 +67,7 @@ const transformWorkshop = (workshop: Workshop) => {
       workshop.image_url ||
       'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
     is_registered: workshop.is_registered,
+    requires_cv: workshop.requires_cv,
     registration_status: getRegistrationStatus(workshop),
     registration_id: workshop.registration_id,
   };

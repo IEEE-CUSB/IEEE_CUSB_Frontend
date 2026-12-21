@@ -16,6 +16,8 @@ interface UseRegistrationWithQuestionsOptions {
   entityType: 'workshop' | 'event';
   isAuthenticated: boolean;
   onRegister: (answers?: RegistrationAnswers) => Promise<unknown>;
+  /** Whether this event or workshop needs a CV; set by the admin. */
+  requiresCv?: boolean;
 }
 
 /**
@@ -28,6 +30,7 @@ export const useRegistrationWithQuestions = ({
   entityType,
   isAuthenticated,
   onRegister,
+  requiresCv,
 }: UseRegistrationWithQuestionsOptions) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -42,11 +45,13 @@ export const useRegistrationWithQuestions = ({
       return;
     }
 
-    // The backend only accepts workshop registrations from users with a CV,
-    // the same rule as vacancy applications.
-    if (entityType === 'workshop' && !user?.cv_file_key) {
+    // The admin chooses per event or workshop whether a CV is needed; the
+    // backend checks the same rule. Older data without the setting falls back
+    // to the old rule: workshops need a CV, events do not.
+    const needsCv = requiresCv ?? entityType === 'workshop';
+    if (needsCv && !user?.cv_file_key) {
       toast.error(
-        'Please upload your CV in your Profile before registering for a workshop.'
+        `Please upload your CV in your Profile before registering for this ${entityType}.`
       );
       navigate('/profile');
       return;
