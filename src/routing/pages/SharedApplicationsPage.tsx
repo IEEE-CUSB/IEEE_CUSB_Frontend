@@ -30,6 +30,8 @@ import {
   type DecisionType,
 } from '@/features/membership/components/ApplicationDecisionModal';
 import { SharedDecisionPledgeModal } from '@/features/membership/components/SharedDecisionPledgeModal';
+import { RecentApplicationsWarningModal } from '@/features/membership/components/RecentApplicationsWarningModal';
+import { recentOtherApplications } from '@/shared/utils/recentApplications';
 import { useTheme } from '@/shared/hooks/useTheme';
 import { SEO } from '@/shared/components/SEO';
 
@@ -103,7 +105,7 @@ export default function SharedApplicationsPage() {
   const [decision, setDecision] = useState<{
     app: SharedApplication;
     type: DecisionType;
-    step: 'pledge' | 'message';
+    step: 'warning' | 'pledge' | 'message';
   } | null>(null);
   const [signature, setSignature] = useState('');
 
@@ -417,7 +419,14 @@ export default function SharedApplicationsPage() {
                           setDecision({
                             app: selected,
                             type: 'ACCEPTED',
-                            step: 'pledge',
+                            // Warn first if they applied elsewhere recently
+                            step:
+                              recentOtherApplications(
+                                selected.other_applications ?? [],
+                                selected.id
+                              ).length > 0
+                                ? 'warning'
+                                : 'pledge',
                           })
                         }
                         disabled={decideMutation.isPending}
@@ -623,6 +632,21 @@ export default function SharedApplicationsPage() {
           </div>
         )}
 
+        <RecentApplicationsWarningModal
+          isOpen={decision?.step === 'warning'}
+          applicantName={decision?.app.user?.name || 'This applicant'}
+          applications={
+            decision
+              ? recentOtherApplications(
+                  decision.app.other_applications ?? [],
+                  decision.app.id
+                )
+              : []
+          }
+          onCancel={() => setDecision(null)}
+          onContinue={() => setDecision(d => (d ? { ...d, step: 'pledge' } : d))}
+          darkMode={isDark}
+        />
         <SharedDecisionPledgeModal
           isOpen={decision?.step === 'pledge'}
           decision={decision?.type ?? 'ACCEPTED'}
