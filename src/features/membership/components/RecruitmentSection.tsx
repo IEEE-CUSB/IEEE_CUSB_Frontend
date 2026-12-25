@@ -18,6 +18,7 @@ import {
 import { useGetUserApplications } from '@/shared/queries/users/users.queries';
 import { useGetCategories } from '@/shared/queries/categories/categories.queries';
 import { ConfirmDeleteModal } from '@/shared/components/ConfirmDeleteModal';
+import { FilterSearchBar } from '@/shared/components/FilterSearchBar';
 import { VacancyCard } from './VacancyCard';
 import { VacancyApplyModal } from './VacancyApplyModal';
 import {
@@ -163,155 +164,37 @@ export const RecruitmentSection = () => {
         <div className="flex flex-col lg:flex-row gap-8">
           {/* Left: Vacancies Grid */}
           <div className="flex-1">
-            {/* Search + Category & Society Filters */}
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className={`flex flex-col gap-4 mb-8 p-4 rounded-xl shadow-sm transition-all duration-300 ${
-                isDark
-                  ? 'bg-gray-800 shadow-blue-900/5'
-                  : 'bg-white shadow-gray-100'
-              }`}
-            >
-              {/* Search Bar Row */}
-              <div>
-                <div className="relative ">
-                  <input
-                    type="text"
-                    placeholder="Search positions..."
-                    value={search}
-                    onChange={e => setSearch(e.target.value)}
-                    className={`w-full px-4 py-2 pl-10 border-0 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary transition-all duration-300 ${
-                      isDark
-                        ? 'bg-gray-700/50 text-white placeholder-gray-500'
-                        : 'bg-gray-50 text-gray-900 placeholder-gray-400'
-                    }`}
-                  />
-                  <svg
-                    className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
-                    />
-                  </svg>
-                  {search && (
-                    <button
-                      onClick={() => setSearch('')}
-                      className={`absolute right-3 top-1/2 transform -translate-y-1/2 w-4 h-4 ${
-                        isDark
-                          ? 'text-gray-500 hover:text-gray-300'
-                          : 'text-gray-400 hover:text-gray-600'
-                      }`}
-                    >
-                      ✕
-                    </button>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className={`flex flex-col gap-4 mb-8 p-4 rounded-xl shadow-sm transition-all duration-300 ${
-                isDark
-                  ? 'bg-gray-800 shadow-blue-900/5'
-                  : 'bg-white shadow-gray-100'
-              }`}
-            >
-              {/* Category Filter Row */}
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-1">
-                <span
-                  className={`text-xs font-semibold uppercase tracking-wider ${
-                    isDark ? 'text-gray-400' : 'text-gray-500'
-                  } sm:w-20 shrink-0`}
-                >
-                  Category:
-                </span>
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1 no-scrollbar">
-                  <motion.button
-                    onClick={() => setActiveCategoryId(CATEGORY_ALL)}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    transition={{ duration: 0.2 }}
-                    className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
-                      activeCategoryId === CATEGORY_ALL
-                        ? 'bg-primary text-white shadow-sm shadow-primary/25'
-                        : isDark
-                          ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                          : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                    }`}
-                  >
-                    All
-                  </motion.button>
-                  {categories.map(cat => (
-                    <motion.button
-                      key={cat.id}
-                      onClick={() => setActiveCategoryId(cat.id)}
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
-                      transition={{ duration: 0.2 }}
-                      className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
-                        activeCategoryId === cat.id
-                          ? 'bg-primary text-white shadow-sm shadow-primary/25'
-                          : isDark
-                            ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                            : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      }`}
-                    >
-                      {cat.name}
-                    </motion.button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Society Filter Row */}
-              <div
-                className={`flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t ${
-                  isDark ? 'border-gray-700/60' : 'border-gray-100'
-                }`}
-              >
-                <span
-                  className={`text-xs font-semibold uppercase tracking-wider ${
-                    isDark ? 'text-gray-400' : 'text-gray-500'
-                  } sm:w-20 shrink-0`}
-                >
-                  Society:
-                </span>
-                <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0 -mx-1 px-1 no-scrollbar">
-                  {[SOCIETY_ALL, ...SOCIETIES].map(soc => {
-                    const isActive = activeSociety === soc;
-                    const label = soc === 'MAIN' ? 'Main' : soc;
-                    return (
-                      <motion.button
-                        key={soc}
-                        onClick={() => setActiveSociety(soc)}
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        transition={{ duration: 0.2 }}
-                        className={`flex-shrink-0 flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-300 ${
-                          isActive
-                            ? 'bg-primary text-white shadow-sm shadow-primary/25'
-                            : isDark
-                              ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                        }`}
-                      >
-                        {label}
-                      </motion.button>
-                    );
-                  })}
-                </div>
-              </div>
-            </motion.div>
+            {/* Unified Search + Category & Society Filters */}
+            <FilterSearchBar
+              search={search}
+              onSearchChange={setSearch}
+              searchPlaceholder="Search positions..."
+              darkMode={isDark}
+              filterGroups={[
+                {
+                  key: 'category',
+                  label: 'Category',
+                  value: activeCategoryId,
+                  onChange: setActiveCategoryId,
+                  allValue: CATEGORY_ALL,
+                  options: categories.map((cat) => ({
+                    value: cat.id,
+                    label: cat.name,
+                  })),
+                },
+                {
+                  key: 'society',
+                  label: 'Society',
+                  value: activeSociety,
+                  onChange: setActiveSociety,
+                  allValue: SOCIETY_ALL,
+                  options: SOCIETIES.map((soc) => ({
+                    value: soc,
+                    label: soc === 'MAIN' ? 'Main' : soc,
+                  })),
+                },
+              ]}
+            />
 
             {/* Vacancy Grid */}
             {isLoadingVacancies ? (
