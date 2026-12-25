@@ -24,6 +24,7 @@ interface EventCardProps {
     date: string;
     time: string;
     location: string;
+    locationType?: 'physical' | 'virtual' | 'hybrid';
     image: string;
     description: string;
     is_registered?: boolean;
@@ -103,6 +104,14 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
         return darkMode
           ? 'bg-orange-900/90 text-orange-200'
           : 'bg-orange-100 text-orange-700';
+      case 'professional':
+        return darkMode
+          ? 'bg-teal-900/90 text-teal-200'
+          : 'bg-teal-100 text-teal-700';
+      case 'administrative':
+        return darkMode
+          ? 'bg-indigo-900/90 text-indigo-200'
+          : 'bg-indigo-100 text-indigo-700';
       default:
         return darkMode
           ? 'bg-gray-700 text-gray-200'
@@ -163,6 +172,17 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
           >
             {event.statusBadge}
           </span>
+          {(event.locationType === 'virtual' || event.locationType === 'hybrid') && (
+            <span
+              className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                darkMode
+                  ? 'bg-cyan-900/80 text-cyan-200'
+                  : 'bg-cyan-100 text-cyan-700'
+              }`}
+            >
+              {event.locationType === 'virtual' ? 'Online' : 'Hybrid'}
+            </span>
+          )}
         </div>
         <h3
           className={`text-lg font-bold mb-2 group-hover:text-primary transition-colors duration-300 ${

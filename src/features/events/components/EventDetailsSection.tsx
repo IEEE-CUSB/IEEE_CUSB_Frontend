@@ -20,6 +20,15 @@ const transformEvent = (event: Event) => ({
   title: event.title,
   description: event.description,
   location: event.location,
+  locationType: event.location_type,
+  mapUrl: event.map_url,
+  vtoolsUrl: event.vtools_url,
+  attendeesCount: event.attendees_count,
+  ieeeMembersCount: event.ieee_members_count,
+  hosts: event.hosts,
+  cosponsors: event.cosponsors,
+  tags: event.tags,
+  speakers: event.speakers ?? [],
   startTime: event.start_time,
   endTime: event.end_time,
   registrationDeadline: event.registration_deadline,
@@ -162,6 +171,10 @@ export const EventDetailsSection = () => {
                   about={eventData.about}
                   learningPoints={eventData.learningPoints}
                   prerequisites={eventData.prerequisites}
+                  speakers={eventData.speakers}
+                  hosts={eventData.hosts}
+                  cosponsors={eventData.cosponsors}
+                  tags={eventData.tags}
                   darkMode={isDark}
                 />
 
@@ -179,6 +192,11 @@ export const EventDetailsSection = () => {
                   startTime={eventData.startTime}
                   endTime={eventData.endTime}
                   location={eventData.location}
+                  locationType={eventData.locationType}
+                  mapUrl={eventData.mapUrl}
+                  vtoolsUrl={eventData.vtoolsUrl}
+                  attendeesCount={eventData.attendeesCount}
+                  ieeeMembersCount={eventData.ieeeMembersCount}
                   instructor={eventData.instructor}
                   registrationDeadline={eventData.registrationDeadline}
                   eventId={eventData.id}

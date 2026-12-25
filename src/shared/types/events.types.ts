@@ -2,6 +2,22 @@ import { User } from './auth.types';
 
 
 
+export type EventLocationType = 'physical' | 'virtual' | 'hybrid';
+
+export interface EventSpeaker {
+  id: string;
+  event_id: string;
+  name: string;
+  affiliation?: string | null;
+  topic?: string | null;
+  topic_description?: string | null;
+  bio?: string | null;
+  profile_url?: string | null;
+  image_url?: string | null;
+  image_public_id?: string | null;
+  sort_order: number;
+}
+
 export interface Event {
   id: string;
   title: string;
@@ -12,10 +28,20 @@ export interface Event {
     name: string;
     type: string;
   } | null;
+  sub_category?: string | null;
   location: string;
+  location_type?: EventLocationType;
+  map_url?: string | null;
+  vtools_id?: number | null;
+  vtools_url?: string | null;
   start_time: string;
   end_time: string;
   capacity: number;
+  attendees_count?: number | null;
+  ieee_members_count?: number | null;
+  hosts?: string[] | null;
+  cosponsors?: string[] | null;
+  tags?: string[];
   remainingSpots: number;
   is_full: boolean;
   registration_deadline: string;
@@ -25,6 +51,7 @@ export interface Event {
   image_url?: string | null;
   image_public_id?: string | null;
   images?: EventGalleryImage[];
+  speakers?: EventSpeaker[];
   is_registered?: boolean;
   registration_id?: string;
   /** The current user's registration status (workshops) */
@@ -43,6 +70,7 @@ export interface EventGalleryImage {
   event_id: string;
   image_url: string;
   image_public_id: string;
+  caption?: string | null;
   sort_order: number;
   created_at: string;
   updated_at: string;

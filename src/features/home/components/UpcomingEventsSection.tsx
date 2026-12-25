@@ -52,7 +52,10 @@ const transformEvent = (event: Event) => {
     registrationDeadline: event.registration_deadline,
     category: event.category?.name || 'Technical',
     categoryBadge: (event.category?.name || 'Technical').toUpperCase(),
-    image: 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
+    locationType: event.location_type,
+    image:
+      event.image_url ||
+      'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
     is_registered: event.is_registered,
     registration_status: getRegistrationStatus(event),
     registration_id: event.registration_id,
@@ -61,7 +64,11 @@ const transformEvent = (event: Event) => {
 
 export const UpcomingEventsSection = () => {
   const { isDark } = useTheme();
-  const { data, isLoading } = useEvents({ page: 1, limit: 6 });
+  const { data, isLoading } = useEvents({
+    page: 1,
+    limit: 6,
+    status: 'upcoming',
+  });
 
   const events = Array.isArray(data?.data) ? data.data : [];
   const upcomingEvents = events

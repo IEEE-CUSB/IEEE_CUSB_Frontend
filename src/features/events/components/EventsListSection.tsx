@@ -50,6 +50,7 @@ const transformEvent = (event: Event) => {
     title: event.title,
     description: event.description,
     location: event.location,
+    locationType: event.location_type,
     date: formatDate(event.start_time),
     time: formatTime(event.start_time),
     endTime: formatTime(event.end_time),

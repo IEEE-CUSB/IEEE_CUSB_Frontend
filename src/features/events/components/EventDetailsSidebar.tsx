@@ -3,8 +3,10 @@ import { motion } from 'framer-motion';
 import {
   HiCalendar,
   HiClock,
+  HiExternalLink,
   HiLocationMarker,
   HiUserCircle,
+  HiUserGroup,
   HiExclamation,
 } from 'react-icons/hi';
 import { useAppSelector } from '@/shared/store/hooks';
@@ -21,6 +23,11 @@ interface EventDetailsSidebarProps {
   startTime: string;
   endTime: string;
   location: string;
+  locationType?: 'physical' | 'virtual' | 'hybrid';
+  mapUrl?: string | null;
+  vtoolsUrl?: string | null;
+  attendeesCount?: number | null;
+  ieeeMembersCount?: number | null;
   instructor?: {
     name: string;
     title: string;
@@ -43,6 +50,11 @@ export const EventDetailsSidebar = ({
   startTime,
   endTime,
   location,
+  locationType,
+  mapUrl,
+  vtoolsUrl,
+  attendeesCount,
+  ieeeMembersCount,
   instructor,
   registrationDeadline,
   eventId,
@@ -119,6 +131,7 @@ export const EventDetailsSidebar = ({
     ? new Date(startTime)
     : new Date();
   const endDateObj = isValidDate(endTime) ? new Date(endTime) : new Date();
+  const isCompleted = isValidDate(endTime) && now > endDateObj;
   const isSameDay =
     startDateObj.getDate() === endDateObj.getDate() &&
     startDateObj.getMonth() === endDateObj.getMonth() &&
@@ -295,38 +308,40 @@ export const EventDetailsSidebar = ({
         <div className="space-y-4">
           {renderDateTime()}
 
-          {/* Registration Deadline */}
-          <div className="flex items-start gap-3">
-            <div
-              className={`p-2 rounded-lg ${
-                darkMode ? 'bg-red-900/40' : 'bg-red-50'
-              }`}
-            >
-              <HiExclamation
-                className={`w-5 h-5 ${
-                  darkMode ? 'text-red-300' : 'text-red-600'
-                }`}
-              />
-            </div>
-            <div>
-              <p
-                className={`text-xs font-semibold uppercase tracking-wide ${
-                  darkMode ? 'text-gray-400' : 'text-gray-500'
+          {/* Registration Deadline (hide for completed historical events) */}
+          {!isCompleted && (
+            <div className="flex items-start gap-3">
+              <div
+                className={`p-2 rounded-lg ${
+                  darkMode ? 'bg-red-900/40' : 'bg-red-50'
                 }`}
               >
-                Registration Deadline
-              </p>
-              <p
-                className={`text-base font-semibold mt-1 ${
-                  darkMode ? 'text-white' : 'text-gray-900'
-                }`}
-              >
-                {isValidDate(registrationDeadline)
-                  ? format(deadline, 'MMMM d, yyyy • h:mm a')
-                  : 'No deadline set'}
-              </p>
+                <HiExclamation
+                  className={`w-5 h-5 ${
+                    darkMode ? 'text-red-300' : 'text-red-600'
+                  }`}
+                />
+              </div>
+              <div>
+                <p
+                  className={`text-xs font-semibold uppercase tracking-wide ${
+                    darkMode ? 'text-gray-400' : 'text-gray-500'
+                  }`}
+                >
+                  Registration Deadline
+                </p>
+                <p
+                  className={`text-base font-semibold mt-1 ${
+                    darkMode ? 'text-white' : 'text-gray-900'
+                  }`}
+                >
+                  {isValidDate(registrationDeadline)
+                    ? format(deadline, 'MMMM d, yyyy • h:mm a')
+                    : 'No deadline set'}
+                </p>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Venue */}
           <div className="flex items-start gap-3">
@@ -342,13 +357,26 @@ export const EventDetailsSidebar = ({
               />
             </div>
             <div className="flex-1">
-              <p
-                className={`text-xs font-semibold uppercase tracking-wide ${
-                  darkMode ? 'text-gray-400' : 'text-gray-500'
-                }`}
-              >
-                Venue
-              </p>
+              <div className="flex items-center gap-2">
+                <p
+                  className={`text-xs font-semibold uppercase tracking-wide ${
+                    darkMode ? 'text-gray-400' : 'text-gray-500'
+                  }`}
+                >
+                  Venue
+                </p>
+                {(locationType === 'virtual' || locationType === 'hybrid') && (
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${
+                      darkMode
+                        ? 'bg-cyan-900/50 text-cyan-200'
+                        : 'bg-cyan-100 text-cyan-800'
+                    }`}
+                  >
+                    {locationType === 'virtual' ? 'Online' : 'Hybrid'}
+                  </span>
+                )}
+              </div>
               <p
                 className={`text-base font-semibold mt-1 ${
                   darkMode ? 'text-white' : 'text-gray-900'
@@ -356,21 +384,94 @@ export const EventDetailsSidebar = ({
               >
                 {location}
               </p>
-              <button
-                className={`text-sm hover:underline transition-colors mt-1 font-medium ${
-                  darkMode
-                    ? 'text-primary-light hover:text-primary-light/80'
-                    : 'text-primary hover:text-primary/80'
-                }`}
-              >
-                View Map
-              </button>
+              {mapUrl && (
+                <a
+                  href={mapUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1 text-sm hover:underline transition-colors mt-1 font-medium ${
+                    darkMode
+                      ? 'text-primary-light hover:text-primary-light/80'
+                      : 'text-primary hover:text-primary/80'
+                  }`}
+                >
+                  View Map
+                  <HiExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
           </div>
+
+          {/* Reported Attendance (for completed events with reported attendance) */}
+          {isCompleted &&
+            typeof attendeesCount === 'number' &&
+            attendeesCount > 0 && (
+              <div className="flex items-start gap-3">
+                <div
+                  className={`p-2 rounded-lg ${
+                    darkMode ? 'bg-emerald-900/40' : 'bg-emerald-50'
+                  }`}
+                >
+                  <HiUserGroup
+                    className={`w-5 h-5 ${
+                      darkMode ? 'text-emerald-300' : 'text-emerald-600'
+                    }`}
+                  />
+                </div>
+                <div>
+                  <p
+                    className={`text-xs font-semibold uppercase tracking-wide ${
+                      darkMode ? 'text-gray-400' : 'text-gray-500'
+                    }`}
+                  >
+                    Attendance
+                  </p>
+                  <p
+                    className={`text-base font-semibold mt-1 ${
+                      darkMode ? 'text-white' : 'text-gray-900'
+                    }`}
+                  >
+                    {attendeesCount} attendee{attendeesCount !== 1 ? 's' : ''}
+                  </p>
+                  {typeof ieeeMembersCount === 'number' &&
+                    ieeeMembersCount > 0 && (
+                      <p
+                        className={`text-xs mt-0.5 ${
+                          darkMode ? 'text-gray-400' : 'text-gray-500'
+                        }`}
+                      >
+                        {ieeeMembersCount} IEEE member
+                        {ieeeMembersCount !== 1 ? 's' : ''}
+                      </p>
+                    )}
+                </div>
+              </div>
+            )}
         </div>
 
-        {/* Availability Section */}
-        {capacity !== undefined && remainingSpots !== undefined && (
+        {/* Official IEEE vTools Link */}
+        {vtoolsUrl && (
+          <div
+            className={`mt-6 pt-5 border-t ${
+              darkMode ? 'border-gray-700' : 'border-gray-200'
+            }`}
+          >
+            <a
+              href={vtoolsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`inline-flex items-center gap-1.5 text-sm font-medium hover:underline ${
+                darkMode ? 'text-blue-300' : 'text-primary'
+              }`}
+            >
+              View Official IEEE vTools Report
+              <HiExternalLink className="w-4 h-4" />
+            </a>
+          </div>
+        )}
+
+        {/* Availability Section (only for upcoming/ongoing events) */}
+        {!isCompleted && capacity !== undefined && remainingSpots !== undefined && (
           <div
             className={`mt-6 pt-6 border-t ${
               darkMode ? 'border-gray-700' : 'border-gray-200'
@@ -472,8 +573,8 @@ export const EventDetailsSidebar = ({
         )}
       </motion.div>
 
-      {/* Registration Action - Hide for Admins */}
-      {!isAdmin && (
+      {/* Registration Action - Hide for Admins and Completed Events */}
+      {!isAdmin && !isCompleted && (
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}

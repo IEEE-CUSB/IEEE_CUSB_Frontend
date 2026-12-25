@@ -78,7 +78,7 @@ export const EventGallery = ({ images, darkMode }: EventGalleryProps) => {
             >
               <img
                 src={image.image_url}
-                alt={`Gallery ${index + 1}`}
+                alt={image.caption || `Gallery ${index + 1}`}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
               />
               <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors duration-300" />
@@ -134,14 +134,21 @@ export const EventGallery = ({ images, darkMode }: EventGalleryProps) => {
               exit={{ opacity: 0, scale: 0.9 }}
               transition={{ duration: 0.2 }}
               src={images[idx]!.image_url}
-              alt={`Gallery ${idx + 1}`}
+              alt={images[idx]!.caption || `Gallery ${idx + 1}`}
               className="max-w-full max-h-[85vh] object-contain rounded-lg"
               onClick={e => e.stopPropagation()}
             />
 
-            {/* Counter */}
-            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-white/10 text-white text-sm font-medium">
-              {idx + 1} / {images.length}
+            {/* Caption + Counter */}
+            <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1.5 max-w-xl px-4 text-center">
+              {images[idx]!.caption && (
+                <div className="px-4 py-1.5 rounded-full bg-black/60 text-white text-sm font-medium">
+                  {images[idx]!.caption}
+                </div>
+              )}
+              <div className="px-4 py-1 rounded-full bg-white/10 text-white text-xs font-medium">
+                {idx + 1} / {images.length}
+              </div>
             </div>
           </motion.div>
           );
