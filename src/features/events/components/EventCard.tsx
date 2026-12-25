@@ -185,10 +185,12 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
           )}
         </div>
         <h3
-          className={`text-lg font-bold mb-2 group-hover:text-primary transition-colors duration-300 ${
+          className={`text-lg font-bold mb-2 transition-colors duration-300 ${
+            darkMode ? 'group-hover:text-blue-400' : 'group-hover:text-primary'
+          } ${
             event.status === 'Completed'
               ? darkMode
-                ? 'text-gray-300'
+                ? 'text-gray-200'
                 : 'text-gray-600'
               : darkMode
                 ? 'text-white'

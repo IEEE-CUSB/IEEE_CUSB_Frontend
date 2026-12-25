@@ -74,6 +74,7 @@ const transformEvent = (event: Event) => {
 export const EventsListSection = () => {
   const { isDark } = useTheme();
   const [activeCategoryId, setActiveCategoryId] = useState<string>('All');
+  const [sortOrder, setSortOrder] = useState<'desc' | 'asc'>('desc');
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
@@ -86,6 +87,7 @@ export const EventsListSection = () => {
     limit,
     search: debouncedSearch.trim() || undefined,
     category_id: activeCategoryId !== 'All' ? activeCategoryId : undefined,
+    sort: sortOrder,
   });
 
   // Safely extract events array - handle different response structures
@@ -110,6 +112,11 @@ export const EventsListSection = () => {
     setPage(1);
   };
 
+  const handleSortChange = (nextSort: 'desc' | 'asc') => {
+    setSortOrder(nextSort);
+    setPage(1);
+  };
+
   const handlePageChange = (newPage: number) => {
     setPage(newPage);
     // Scroll to top of the events section
@@ -124,8 +131,10 @@ export const EventsListSection = () => {
           <EventsFilterBar
             activeFilter={activeCategoryId}
             onFilterChange={handleFilterChange}
-          search={search}
-          onSearchChange={handleSearchChange}
+            search={search}
+            onSearchChange={handleSearchChange}
+            sortOrder={sortOrder}
+            onSortChange={handleSortChange}
             darkMode={isDark}
             categories={categoriesData?.categories}
           />
@@ -201,6 +210,8 @@ export const EventsListSection = () => {
           onFilterChange={handleFilterChange}
           search={search}
           onSearchChange={handleSearchChange}
+          sortOrder={sortOrder}
+          onSortChange={handleSortChange}
           darkMode={isDark}
           categories={categoriesData?.categories}
         />

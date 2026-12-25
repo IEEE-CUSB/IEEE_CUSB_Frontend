@@ -63,7 +63,7 @@ export const Pagination = ({
         disabled={!hasPrevious || isLoading}
         whileHover={{ scale: hasPrevious && !isLoading ? 1.05 : 1 }}
         whileTap={{ scale: hasPrevious && !isLoading ? 0.95 : 1 }}
-        className={`${buttonBaseClass} px-4 py-2 rounded-lg border-2 border-gray-300 text-gray-700 hover:border-gray-900 hover:text-gray-900 font-medium`}
+        className={`${buttonBaseClass} px-4 py-2 rounded-lg border-2 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-primary dark:hover:border-primary hover:text-primary dark:hover:text-white font-medium`}
         aria-label="Previous page"
       >
         <HiChevronLeft className="w-5 h-5" />
@@ -81,7 +81,7 @@ export const Pagination = ({
                 disabled={isLoading}
                 whileHover={{ scale: !isLoading ? 1.1 : 1 }}
                 whileTap={{ scale: !isLoading ? 0.95 : 1 }}
-                className={`${buttonBaseClass} w-10 h-10 rounded-lg border-2 border-gray-300 text-gray-700 hover:border-gray-900 hover:text-gray-900 font-medium`}
+                className={`${buttonBaseClass} w-10 h-10 rounded-lg border-2 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-primary dark:hover:border-primary hover:text-primary dark:hover:text-white font-medium`}
               >
                 1
               </motion.button>
@@ -101,8 +101,8 @@ export const Pagination = ({
               whileTap={{ scale: !isLoading ? 0.95 : 1 }}
               className={`${buttonBaseClass} w-10 h-10 rounded-lg border-2 font-medium ${
                 page === currentPage
-                  ? 'bg-gray-900 text-white border-gray-900'
-                  : 'border-gray-300 text-gray-700 hover:border-gray-900 hover:text-gray-900'
+                  ? 'bg-primary text-white border-primary shadow-sm'
+                  : 'border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-primary dark:hover:border-primary hover:text-primary dark:hover:text-white'
               }`}
               aria-label={`Page ${page}`}
               aria-current={page === currentPage ? 'page' : undefined}
@@ -122,7 +122,7 @@ export const Pagination = ({
                 disabled={isLoading}
                 whileHover={{ scale: !isLoading ? 1.1 : 1 }}
                 whileTap={{ scale: !isLoading ? 0.95 : 1 }}
-                className={`${buttonBaseClass} w-10 h-10 rounded-lg border-2 border-gray-300 text-gray-700 hover:border-gray-900 hover:text-gray-900 font-medium`}
+                className={`${buttonBaseClass} w-10 h-10 rounded-lg border-2 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-primary dark:hover:border-primary hover:text-primary dark:hover:text-white font-medium`}
               >
                 {totalPages}
               </motion.button>
@@ -137,7 +137,7 @@ export const Pagination = ({
         disabled={!hasNext || isLoading}
         whileHover={{ scale: hasNext && !isLoading ? 1.05 : 1 }}
         whileTap={{ scale: hasNext && !isLoading ? 0.95 : 1 }}
-        className={`${buttonBaseClass} px-4 py-2 rounded-lg border-2 border-gray-300 text-gray-700 hover:border-gray-900 hover:text-gray-900 font-medium`}
+        className={`${buttonBaseClass} px-4 py-2 rounded-lg border-2 border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-200 hover:border-primary dark:hover:border-primary hover:text-primary dark:hover:text-white font-medium`}
         aria-label="Next page"
       >
         <span className="hidden sm:inline mr-1">Next</span>
