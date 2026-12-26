@@ -2,6 +2,7 @@ import { apiClient } from '@/shared/config/api.config';
 import { API_ENDPOINTS } from '@/shared/constants/apiConstants';
 import type { Event, EventRegistration, PaginationParams, EventApiResponse, PaginatedEventsResponse } from '@/shared/types/events.types';
 import type {
+  GuestApplicantInfo,
   RegistrationAnswers,
   RegistrationQuestion,
 } from '@/shared/types/common';
@@ -57,11 +58,15 @@ export const eventsApi = {
    */
   registerForEvent: async (
     eventId: string,
-    answers?: RegistrationAnswers
+    answers?: RegistrationAnswers,
+    guestInfo?: GuestApplicantInfo
   ): Promise<EventRegistration> => {
+    const body: Record<string, unknown> = {};
+    if (answers) body.answers = answers;
+    if (guestInfo) body.guest_info = guestInfo;
     const response = await apiClient.post<EventApiResponse<EventRegistration>>(
       API_ENDPOINTS.EVENTS.REGISTER(eventId),
-      answers ? { answers } : undefined
+      Object.keys(body).length > 0 ? body : undefined
     );
     return response.data.data;
   },

@@ -5,11 +5,26 @@ import { savePostAuthRedirect, clearPostAuthRedirect } from '@/shared/utils/post
 import { useAppSelector } from '@/shared/store/hooks';
 import { Vacancy } from '@/shared/types/recruitment.types';
 import { useApplyToVacancy } from '@/shared/queries/recruitment';
-import { uploadApplicationFile } from '@/shared/queries/recruitment/recruitment.api';
+import {
+  uploadApplicationFile,
+  uploadGuestCv,
+} from '@/shared/queries/recruitment/recruitment.api';
 import { toast } from 'react-hot-toast';
 import { InputField, TextArea, Select, Button } from '@ieee-ui/ui';
 import { RecruitmentHelpNote } from '@/shared/components/RecruitmentHelpNote';
 import { makeLocalFileCopy, FileReadError } from '@/shared/utils/localFileCopy';
+import {
+  hasGuestSubmitted,
+  markGuestSubmitted,
+} from '@/shared/utils/guestSubmissions';
+import {
+  ApplicantInfoFields,
+  createInitialApplicantInfo,
+  toGuestApplicantPayload,
+  validateApplicantInfo,
+  type ApplicantInfoErrors,
+  type ApplicantInfoValues,
+} from '@/shared/components/ApplicantInfoFields';
 
 interface VacancyApplicationFormProps {
   vacancy: Vacancy;
@@ -24,13 +39,32 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
   const navigate = useNavigate();
   const isAdmin = user?.role?.name === 'Admin' || user?.role?.name === 'Super Admin';
   const hasCv = !!user?.cv_file_key;
+  const allowGuest = Boolean(vacancy.allow_guest_registration);
+  const requiresCv = vacancy.requires_cv ?? true;
 
   const [answers, setAnswers] = useState<Record<string, any>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [applicantInfo, setApplicantInfo] = useState<ApplicantInfoValues>(() =>
+    createInitialApplicantInfo(isAuthenticated ? user : null)
+  );
+  const [applicantErrors, setApplicantErrors] = useState<ApplicantInfoErrors>(
+    {}
+  );
+  const [pendingCvFile, setPendingCvFile] = useState<File | null>(null);
+  const [guestSubmitted, setGuestSubmitted] = useState(() =>
+    !isAuthenticated ? hasGuestSubmitted('vacancy', vacancy.id) : false
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pendingFiles, setPendingFiles] = useState<Record<string, File>>({});
 
   const applyMutation = useApplyToVacancy();
+
+  // Keep auto-filled account details in sync if auth user loads after mount
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      setApplicantInfo(createInitialApplicantInfo(user));
+    }
+  }, [isAuthenticated, user]);
 
   // Once the user is back here logged in, the saved return path has done its job
   useEffect(() => {
@@ -89,9 +123,45 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
     handleInputChange(questionId, file.name);
   };
 
+  const handleApplicantChange = (
+    field: keyof ApplicantInfoValues,
+    value: string
+  ) => {
+    setApplicantInfo(prev => ({
+      ...prev,
+      [field]: value,
+      ...(field === 'faculty' ? { major: 'General' } : {}),
+    }));
+    if (applicantErrors[field]) {
+      setApplicantErrors(prev => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
+
+  const handleCvFileChange = (file: File | null, error?: string) => {
+    setPendingCvFile(file);
+    setApplicantErrors(prev => {
+      const next = { ...prev };
+      if (error) next.cv = error;
+      else delete next.cv;
+      return next;
+    });
+  };
+
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
+
+    const nextApplicantErrors = allowGuest
+      ? validateApplicantInfo(applicantInfo, {
+          requiresCv,
+          hasAccountCv: isAuthenticated && hasCv,
+          pendingCvFile,
+        })
+      : {};
 
     sortedQuestions.forEach(q => {
       const qId = (q.id ?? q.question_text) as string;
@@ -104,15 +174,32 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
       }
     });
 
-    if (Object.keys(newErrors).length > 0) {
+    if (
+      Object.keys(nextApplicantErrors).length > 0 ||
+      Object.keys(newErrors).length > 0
+    ) {
+      setApplicantErrors(nextApplicantErrors);
       setErrors(newErrors);
+      toast.error('Please fill in all required fields before submitting.');
       return;
     }
 
     try {
       setIsSubmitting(true);
       const finalAnswers = { ...answers };
-      
+      let uploadedCvKey: string | undefined;
+
+      if (allowGuest && pendingCvFile) {
+        try {
+          const res = await uploadGuestCv(pendingCvFile);
+          uploadedCvKey = res.public_id;
+        } catch {
+          toast.error('Failed to upload CV. Please check it is a valid PDF under 5 MB.');
+          setIsSubmitting(false);
+          return;
+        }
+      }
+
       for (const [qId, file] of Object.entries(pendingFiles)) {
         try {
           const res = await uploadApplicationFile(file);
@@ -139,10 +226,21 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
         if (!isEmpty) extra_data[qId] = value;
       });
 
+      const guest_info = allowGuest
+        ? toGuestApplicantPayload(applicantInfo, uploadedCvKey)
+        : undefined;
+
       await applyMutation.mutateAsync({
         vacancyId: vacancy.id,
-        data: { extra_data }
+        data: {
+          extra_data,
+          ...(guest_info ? { guest_info } : {}),
+        },
       });
+      if (!isAuthenticated) {
+        markGuestSubmitted('vacancy', vacancy.id);
+        setGuestSubmitted(true);
+      }
       toast.success('Successfully applied to ' + vacancy.title);
       if (onSuccess) onSuccess();
     } catch (err: any) {
@@ -160,7 +258,7 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
     );
   }
 
-  if (!isAuthenticated) {
+  if (!isAuthenticated && !allowGuest) {
     return (
       <div className={`text-center p-8 rounded-xl border ${isDark ? 'border-gray-700 bg-gray-900/50' : 'border-gray-200 bg-gray-50'}`}>
         <h4 className={`text-base font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>Sign in to Apply</h4>
@@ -181,7 +279,7 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
     );
   }
 
-  if (!hasCv) {
+  if (!allowGuest && requiresCv && !hasCv) {
     return (
       <div className={`text-center p-8 rounded-xl border ${isDark ? 'border-gray-700 bg-gray-900/50' : 'border-gray-200 bg-gray-50'}`}>
         <h4 className={`text-base font-semibold mb-2 ${isDark ? 'text-white' : 'text-gray-900'}`}>CV Required</h4>
@@ -191,16 +289,36 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
     );
   }
 
-  if (hasApplied) {
+  if (hasApplied || (!isAuthenticated && guestSubmitted)) {
     return (
       <div className={`text-center p-6 rounded-xl border ${isDark ? 'border-green-900/40 bg-green-900/20' : 'border-green-200 bg-green-50'}`}>
-        <p className={`text-sm font-medium ${isDark ? 'text-green-300' : 'text-green-700'}`}>You have already applied to this position.</p>
+        <p className={`text-sm font-medium ${isDark ? 'text-green-300' : 'text-green-700'}`}>
+          {isAuthenticated
+            ? 'You have already applied to this position.'
+            : 'Application submitted! We will send decision updates to your email.'}
+        </p>
       </div>
     );
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
+      {allowGuest && (
+        <ApplicantInfoFields
+          values={applicantInfo}
+          errors={applicantErrors}
+          onChange={handleApplicantChange}
+          isAuthenticated={isAuthenticated}
+          requiresCv={requiresCv}
+          hasAccountCv={isAuthenticated && hasCv}
+          pendingCvFile={pendingCvFile}
+          onCvFileChange={handleCvFileChange}
+          onSignInClick={() => goToAuth('/login')}
+          disabled={isSubmitting || applyMutation.isPending}
+          isDark={isDark}
+          idPrefix="vacancy-applicant"
+        />
+      )}
       {sortedQuestions.map((q) => {
         const qId = (q.id ?? q.question_text) as string;
         return (
@@ -288,9 +406,11 @@ const VacancyApplicationFormContent = ({ vacancy, isDark, onSuccess, onCancel, h
         );
       })}
       
-      {sortedQuestions.length === 0 && (
+      {sortedQuestions.length === 0 && !allowGuest && (
          <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'} py-4`}>
-           No questions to answer. Click submit to apply with your CV.
+           {requiresCv
+             ? 'No questions to answer. Click submit to apply with your CV.'
+             : 'No questions to answer. Click submit to apply.'}
          </p>
       )}
 

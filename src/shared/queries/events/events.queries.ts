@@ -9,7 +9,10 @@ import toast from 'react-hot-toast';
 import { eventsApi } from './events.api';
 import { QUERY_KEYS } from '@/shared/constants/apiConstants';
 import type { Event, PaginationParams, PaginatedEventsResponse } from '@/shared/types/events.types';
-import type { RegistrationAnswers } from '@/shared/types/common';
+import type {
+  GuestApplicantInfo,
+  RegistrationAnswers,
+} from '@/shared/types/common';
 
 type EventsCache =
   | PaginatedEventsResponse
@@ -152,7 +155,11 @@ export const useEventQuestions = (eventId: string, enabled: boolean = false) => 
 
 export type RegisterForEventVariables =
   | string
-  | { eventId: string; answers?: RegistrationAnswers };
+  | {
+      eventId: string;
+      answers?: RegistrationAnswers;
+      guestInfo?: GuestApplicantInfo;
+    };
 
 const resolveEventId = (variables: RegisterForEventVariables): string =>
   typeof variables === 'string' ? variables : variables.eventId;
@@ -168,17 +175,24 @@ export const useRegisterForEvent = () => {
       if (typeof variables === 'string') {
         return eventsApi.registerForEvent(variables);
       }
-      return eventsApi.registerForEvent(variables.eventId, variables.answers);
+      return eventsApi.registerForEvent(
+        variables.eventId,
+        variables.answers,
+        variables.guestInfo
+      );
     },
 
     onSuccess: (_, variables) => {
       const eventId = resolveEventId(variables);
-      queryClient.setQueryData<Event>(QUERY_KEYS.EVENTS.ONE(eventId), old =>
-        old ? updateSingleEventRegistration(old, eventId, true) : old
-      );
-      queryClient.setQueriesData<EventsCache>(eventListQueryFilter, old =>
-        updateEventRegistrationState(old, eventId, true)
-      );
+      const isSignedIn = Boolean(localStorage.getItem('access_token'));
+      if (isSignedIn) {
+        queryClient.setQueryData<Event>(QUERY_KEYS.EVENTS.ONE(eventId), old =>
+          old ? updateSingleEventRegistration(old, eventId, true) : old
+        );
+        queryClient.setQueriesData<EventsCache>(eventListQueryFilter, old =>
+          updateEventRegistrationState(old, eventId, true)
+        );
+      }
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.EVENTS.ALL });
       toast.success('Successfully registered for the event!');
     },

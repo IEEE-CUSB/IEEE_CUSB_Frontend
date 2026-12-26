@@ -5,7 +5,10 @@ import { QUERY_KEYS } from '@/shared/constants/apiConstants';
 import type { PaginatedWorkshopsResponse, Workshop } from '@/shared/types/workshops.types';
 import { PaginationParams } from '@/shared/types/auth.types';
 import type { InfiniteData } from '@tanstack/react-query';
-import type { RegistrationAnswers } from '@/shared/types/common';
+import type {
+  GuestApplicantInfo,
+  RegistrationAnswers,
+} from '@/shared/types/common';
 
 type WorkshopsCache =
   | PaginatedWorkshopsResponse
@@ -138,7 +141,11 @@ export const useWorkshopQuestions = (
 
 export type RegisterWorkshopVariables =
   | string
-  | { id: string; answers?: RegistrationAnswers };
+  | {
+      id: string;
+      answers?: RegistrationAnswers;
+      guestInfo?: GuestApplicantInfo;
+    };
 
 const resolveWorkshopId = (variables: RegisterWorkshopVariables): string =>
   typeof variables === 'string' ? variables : variables.id;
@@ -150,17 +157,25 @@ export const useRegisterWorkshop = () => {
       if (typeof variables === 'string') {
         return api.registerToWorkshop(variables);
       }
-      return api.registerToWorkshop(variables.id, variables.answers);
+      return api.registerToWorkshop(
+        variables.id,
+        variables.answers,
+        variables.guestInfo
+      );
     },
     onSuccess: (_, variables) => {
       const workshopId = resolveWorkshopId(variables);
-      queryClient.setQueryData<Workshop>(
-        QUERY_KEYS.WORKSHOPS.ONE(workshopId),
-        old => (old ? updateSingleWorkshopRegistration(old, workshopId, true) : old)
-      );
-      queryClient.setQueriesData<WorkshopsCache>(workshopListQueryFilter, old =>
-        updateWorkshopRegistrationState(old, workshopId, true)
-      );
+      const isSignedIn = Boolean(localStorage.getItem('access_token'));
+      if (isSignedIn) {
+        queryClient.setQueryData<Workshop>(
+          QUERY_KEYS.WORKSHOPS.ONE(workshopId),
+          old =>
+            old ? updateSingleWorkshopRegistration(old, workshopId, true) : old
+        );
+        queryClient.setQueriesData<WorkshopsCache>(workshopListQueryFilter, old =>
+          updateWorkshopRegistrationState(old, workshopId, true)
+        );
+      }
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.WORKSHOPS.ALL });
       toast.success('Successfully registered for the workshop');
     },

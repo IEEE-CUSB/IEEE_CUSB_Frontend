@@ -28,6 +28,7 @@ interface WorkshopCardProps {
     description: string;
     is_registered?: boolean;
     requires_cv?: boolean;
+    allow_guest_registration?: boolean;
     registration_status?: RegistrationStatus | null;
     registration_id?: string;
     remainingSpots?: number;
@@ -61,14 +62,21 @@ export const WorkshopCard = ({
     closeModal: closeQuestionsModal,
     questions,
     isCheckingQuestions,
+    guestSubmitted,
     handleStartRegistration,
     handleSubmitAnswers,
   } = useRegistrationWithQuestions({
     entityId: workshopId,
     entityType: 'workshop',
     requiresCv: workshop.requires_cv,
+    allowGuestRegistration: workshop.allow_guest_registration,
     isAuthenticated,
-    onRegister: answers => register(answers ? { id: workshopId, answers } : workshopId),
+    onRegister: (answers, guestInfo) =>
+      register(
+        answers || guestInfo
+          ? { id: workshopId, answers, guestInfo }
+          : workshopId
+      ),
   });
 
   const isRegistrationClosed = workshop.registrationDeadline
@@ -261,30 +269,35 @@ export const WorkshopCard = ({
                 }
                 disabled={
                   isPending ||
+                  guestSubmitted ||
                   (!workshop.is_registered &&
                     (workshop.is_full || isRegistrationClosed || isRejected))
                 }
                 className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 hover:shadow-lg mt-2 ${
                   workshop.is_registered
                     ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30'
-                    : workshop.is_full || isRegistrationClosed || isRejected
-                      ? darkMode
-                        ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
-                        : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                      : 'bg-primary text-white hover:bg-primary/90 shadow-primary/25'
+                    : guestSubmitted
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 cursor-default'
+                      : workshop.is_full || isRegistrationClosed || isRejected
+                        ? darkMode
+                          ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                          : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                        : 'bg-primary text-white hover:bg-primary/90 shadow-primary/25'
                 } ${isPending ? 'opacity-70 cursor-not-allowed' : ''}`}
               >
                 {isPending
                   ? 'Processing...'
                   : workshop.is_registered
                     ? 'Cancel Registration'
-                    : isRejected
-                      ? 'Not Accepted'
-                      : isRegistrationClosed
-                      ? 'Registration Closed'
-                      : workshop.is_full
-                        ? 'Workshop Full'
-                        : 'Register Now'}
+                    : guestSubmitted
+                      ? 'Registration Submitted ✓'
+                      : isRejected
+                        ? 'Not Accepted'
+                        : isRegistrationClosed
+                        ? 'Registration Closed'
+                        : workshop.is_full
+                          ? 'Workshop Full'
+                          : 'Register Now'}
               </motion.button>
             </>
           )}
@@ -297,6 +310,8 @@ export const WorkshopCard = ({
         entityTitle={workshop.title}
         entityType="workshop"
         questions={questions}
+        allowGuestRegistration={workshop.allow_guest_registration}
+        requiresCv={workshop.requires_cv}
         isSubmitting={isRegistering}
         onSubmit={handleSubmitAnswers}
       />

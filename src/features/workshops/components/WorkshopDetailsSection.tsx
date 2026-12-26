@@ -26,6 +26,7 @@ const transformWorkshop = (workshop: Workshop) => ({
   id: workshop.id,
   is_registered: workshop.is_registered,
   requires_cv: workshop.requires_cv,
+  allow_guest_registration: workshop.allow_guest_registration,
   registration_status: getRegistrationStatus(workshop),
   registration_id: workshop.registration_id,
   category: workshop.category?.name || 'Workshop',
@@ -196,6 +197,7 @@ export const WorkshopDetailsSection = () => {
                 workshopTitle={workshopData.title}
                   isRegistered={workshopData.is_registered}
                   requiresCv={workshopData.requires_cv}
+                  allowGuestRegistration={workshopData.allow_guest_registration}
                 registrationStatus={workshopData.registration_status}
                   registrationId={workshopData.registration_id}
                   capacity={workshopData.capacity}

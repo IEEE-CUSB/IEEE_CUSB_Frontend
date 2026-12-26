@@ -1,4 +1,5 @@
 import { User } from './auth.types';
+import type { GuestApplicantInfo } from './common';
 
 import { Category } from './category.types';
 
@@ -38,6 +39,8 @@ export interface Vacancy {
   category?: Category | null;
   questions?: Question[];
   society?: Society | null;
+  requires_cv?: boolean;
+  allow_guest_registration?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -60,5 +63,6 @@ export interface Application {
 
 export interface ApplyToVacancyRequest {
   extra_data: ApplicationExtraData;
+  guest_info?: GuestApplicantInfo;
 }
 

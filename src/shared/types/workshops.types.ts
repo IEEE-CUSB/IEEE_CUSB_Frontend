@@ -52,6 +52,7 @@ export interface Workshop {
   registration?: { status?: string | null } | null;
   is_published?: boolean;
   requires_cv?: boolean;
+  allow_guest_registration?: boolean;
 }
 
 /**

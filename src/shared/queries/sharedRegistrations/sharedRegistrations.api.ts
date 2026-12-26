@@ -14,6 +14,7 @@ export interface SharedRegistration {
   id: string;
   status: SharedRegistrationStatus;
   created_at: string;
+  is_guest?: boolean;
   answers?: Record<string, unknown> | null;
   user?: {
     name?: string;

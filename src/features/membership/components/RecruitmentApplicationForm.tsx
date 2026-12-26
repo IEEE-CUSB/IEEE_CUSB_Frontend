@@ -323,7 +323,7 @@ export const RecruitmentApplicationForm = () => {
                 </p>
               </div>
             ) : (
-              <div className="space-y-4 max-h-[500px] overflow-y-auto pr-2 custom-scrollbar">
+              <div className="space-y-4 max-h-[500px] overflow-y-auto overscroll-contain pr-2 custom-scrollbar">
                 <AnimatePresence>
                   {myApplications.map((app: Application) => {
                     const vacancy = vacanciesData.find(

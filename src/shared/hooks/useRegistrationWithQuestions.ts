@@ -6,7 +6,12 @@ import { QUERY_KEYS } from '@/shared/constants/apiConstants';
 import { useAppSelector } from '@/shared/store/hooks';
 import { eventsApi } from '@/shared/queries/events/events.api';
 import { getWorkshopQuestions } from '@/shared/queries/workshops/workshops.api';
+import {
+  hasGuestSubmitted,
+  markGuestSubmitted,
+} from '@/shared/utils/guestSubmissions';
 import type {
+  GuestApplicantInfo,
   RegistrationAnswers,
   RegistrationQuestion,
 } from '@/shared/types/common';
@@ -15,15 +20,21 @@ interface UseRegistrationWithQuestionsOptions {
   entityId: string;
   entityType: 'workshop' | 'event';
   isAuthenticated: boolean;
-  onRegister: (answers?: RegistrationAnswers) => Promise<unknown>;
+  onRegister: (
+    answers?: RegistrationAnswers,
+    guestInfo?: GuestApplicantInfo
+  ) => Promise<unknown>;
   /** Whether this event or workshop needs a CV; set by the admin. */
   requiresCv?: boolean;
+  /** Whether guests (non-registered users) can register for this item. */
+  allowGuestRegistration?: boolean;
 }
 
 /**
  * Coordinates registration for workshops and events:
- * checks for questions first and submits directly when none exist,
- * or opens the questions modal when at least one question is configured.
+ * checks for questions first and submits directly when none exist (and guest
+ * registration is off), or opens the form modal when guest registration is
+ * enabled or at least one custom question is configured.
  */
 export const useRegistrationWithQuestions = ({
   entityId,
@@ -31,6 +42,7 @@ export const useRegistrationWithQuestions = ({
   isAuthenticated,
   onRegister,
   requiresCv,
+  allowGuestRegistration = false,
 }: UseRegistrationWithQuestionsOptions) => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -38,18 +50,22 @@ export const useRegistrationWithQuestions = ({
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCheckingQuestions, setIsCheckingQuestions] = useState(false);
   const [questions, setQuestions] = useState<RegistrationQuestion[]>([]);
+  const [guestSubmitted, setGuestSubmitted] = useState(() =>
+    !isAuthenticated ? hasGuestSubmitted(entityType, entityId) : false
+  );
+
+  const needsCv = requiresCv ?? entityType === 'workshop';
 
   const handleStartRegistration = async () => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated && !allowGuestRegistration) {
       navigate('/login');
       return;
     }
 
-    // The admin chooses per event or workshop whether a CV is needed; the
-    // backend checks the same rule. Older data without the setting falls back
-    // to the old rule: workshops need a CV, events do not.
-    const needsCv = requiresCv ?? entityType === 'workshop';
-    if (needsCv && !user?.cv_file_key) {
+    // When guest registration is off, enforce profile CV before opening the form.
+    // When guest registration is on, users (including logged-in users without a
+    // profile CV) can upload a CV right inside the registration modal.
+    if (!allowGuestRegistration && needsCv && !user?.cv_file_key) {
       toast.error(
         `Please upload your CV in your Profile before registering for this ${entityType}.`
       );
@@ -74,7 +90,7 @@ export const useRegistrationWithQuestions = ({
 
       const list = Array.isArray(fetchedQuestions) ? fetchedQuestions : [];
 
-      if (list.length === 0) {
+      if (list.length === 0 && !allowGuestRegistration) {
         await onRegister();
         return;
       }
@@ -88,8 +104,18 @@ export const useRegistrationWithQuestions = ({
     }
   };
 
-  const handleSubmitAnswers = async (answers: RegistrationAnswers) => {
-    await onRegister(answers);
+  const handleSubmitAnswers = async (
+    answers: RegistrationAnswers,
+    guestInfo?: GuestApplicantInfo
+  ) => {
+    await onRegister(
+      Object.keys(answers).length > 0 ? answers : undefined,
+      guestInfo
+    );
+    if (!isAuthenticated) {
+      markGuestSubmitted(entityType, entityId);
+      setGuestSubmitted(true);
+    }
     setIsModalOpen(false);
   };
 
@@ -98,6 +124,7 @@ export const useRegistrationWithQuestions = ({
     closeModal: () => setIsModalOpen(false),
     questions,
     isCheckingQuestions,
+    guestSubmitted,
     handleStartRegistration,
     handleSubmitAnswers,
   };

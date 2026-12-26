@@ -70,6 +70,7 @@ const transformWorkshop = (workshop: Workshop) => {
       'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
     is_registered: workshop.is_registered,
     requires_cv: workshop.requires_cv,
+    allow_guest_registration: workshop.allow_guest_registration,
     registration_status: getRegistrationStatus(workshop),
     registration_id: workshop.registration_id,
   };

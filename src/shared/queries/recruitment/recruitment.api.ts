@@ -57,6 +57,21 @@ export const uploadApplicationFile = async (
   return response.data.data;
 };
 
+export const uploadGuestCv = async (
+  file: File
+): Promise<{ url: string; public_id: string }> => {
+  const formData = new FormData();
+  formData.append('file', file);
+  const response = await apiClient.post<
+    ApiResponse<{ url: string; public_id: string }>
+  >(
+    '/recruitment/applications/upload-cv',
+    formData,
+    { timeout: UPLOAD_TIMEOUT_MS }
+  );
+  return response.data.data;
+};
+
 export const getVacancyById = async (id: string): Promise<Vacancy> => {
   const response = await apiClient.get<ApiResponse<Vacancy>>(
     `/recruitment/vacancies/${id}`

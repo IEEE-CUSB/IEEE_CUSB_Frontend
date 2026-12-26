@@ -49,6 +49,7 @@ interface SharedApplication {
   id: string;
   status: 'PENDING' | 'ACCEPTED' | 'REJECTED';
   created_at: string;
+  is_guest?: boolean;
   extra_data?: Record<string, unknown>;
   other_applications?: SharedOtherApplication[];
   user?: {
@@ -303,9 +304,16 @@ export default function SharedApplicationsPage() {
                         className="transition-colors hover:bg-muted/30"
                       >
                         <td className="px-5 py-4 sm:px-6">
-                          <p className="font-medium text-foreground">
-                            {app.user?.name || 'Unknown applicant'}
-                          </p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-medium text-foreground">
+                              {app.user?.name || 'Unknown applicant'}
+                            </p>
+                            {app.is_guest && (
+                              <span className="inline-flex rounded px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                                Guest
+                              </span>
+                            )}
+                          </div>
                           <p className="mt-1 text-xs text-muted-foreground">
                             {app.user?.email || 'Email not provided'}
                           </p>
@@ -360,14 +368,14 @@ export default function SharedApplicationsPage() {
 
         {selected && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-contain bg-black/60 p-3 backdrop-blur-sm sm:p-6"
             onClick={() => setSelected(null)}
           >
             <section
               role="dialog"
               aria-modal="true"
               aria-labelledby="shared-applicant-title"
-              className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-border bg-background shadow-2xl"
+              className="max-h-[92vh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-3xl border border-border bg-background shadow-2xl"
               onClick={event => event.stopPropagation()}
             >
               <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-background/95 px-5 py-4 backdrop-blur sm:px-7">
