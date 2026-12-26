@@ -3,6 +3,7 @@ import { API_ENDPOINTS } from '@/shared/constants/apiConstants';
 import type { Workshop, WorkshopRegistration, WorkshopApiResponse, PaginatedWorkshopsResponse } from '@/shared/types/workshops.types';
 import { PaginationParams } from '@/shared/types/auth.types';
 import type {
+  GuestApplicantInfo,
   RegistrationAnswers,
   RegistrationQuestion,
 } from '@/shared/types/common';
@@ -53,11 +54,15 @@ export const getWorkshopQuestions = async (
 
 export const registerToWorkshop = async (
   id: string,
-  answers?: RegistrationAnswers
+  answers?: RegistrationAnswers,
+  guestInfo?: GuestApplicantInfo
 ): Promise<WorkshopRegistration> => {
+  const body: Record<string, unknown> = {};
+  if (answers) body.answers = answers;
+  if (guestInfo) body.guest_info = guestInfo;
   const response = await api.post<WorkshopApiResponse<WorkshopRegistration>>(
     API_ENDPOINTS.WORKSHOPS.REGISTER(id),
-    answers ? { answers } : undefined
+    Object.keys(body).length > 0 ? body : undefined
   );
   return response.data.data;
 };

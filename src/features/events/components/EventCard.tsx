@@ -29,6 +29,7 @@ interface EventCardProps {
     description: string;
     is_registered?: boolean;
     requires_cv?: boolean;
+    allow_guest_registration?: boolean;
     registration_status?: RegistrationStatus | null;
     registration_id?: string;
     remainingSpots?: number;
@@ -58,15 +59,21 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
     closeModal: closeQuestionsModal,
     questions,
     isCheckingQuestions,
+    guestSubmitted,
     handleStartRegistration,
     handleSubmitAnswers,
   } = useRegistrationWithQuestions({
     entityId: eventIdStr,
     entityType: 'event',
     requiresCv: event.requires_cv,
+    allowGuestRegistration: event.allow_guest_registration,
     isAuthenticated,
-    onRegister: answers =>
-      register(answers ? { eventId: eventIdStr, answers } : eventIdStr),
+    onRegister: (answers, guestInfo) =>
+      register(
+        answers || guestInfo
+          ? { eventId: eventIdStr, answers, guestInfo }
+          : eventIdStr
+      ),
   });
 
   const isRegistrationClosed = event.registrationDeadline
@@ -276,28 +283,37 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
                 onClick={
                   event.is_registered ? handleCancelRegistration : handleRegister
                 }
-                disabled={isPending || (!event.is_registered && (event.is_full || isRegistrationClosed || isRejected))}
+                disabled={
+                  isPending ||
+                  guestSubmitted ||
+                  (!event.is_registered &&
+                    (event.is_full || isRegistrationClosed || isRejected))
+                }
                 className={`w-full py-2.5 rounded-lg text-sm font-semibold transition-all duration-300 hover:shadow-lg mt-2 ${
                   event.is_registered
                     ? 'bg-red-50 text-red-600 hover:bg-red-100 dark:bg-red-900/20 dark:text-red-400 dark:hover:bg-red-900/30'
-                    : (event.is_full || isRegistrationClosed || isRejected)
-                      ? darkMode
-                        ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
-                        : 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                      : 'bg-primary text-white hover:bg-primary/90 shadow-primary/25'
+                    : guestSubmitted
+                      ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 cursor-default'
+                      : (event.is_full || isRegistrationClosed || isRejected)
+                        ? darkMode
+                          ? 'bg-gray-700 text-gray-500 cursor-not-allowed'
+                          : 'bg-gray-100 text-gray-400 cursor-not-allowed'
+                        : 'bg-primary text-white hover:bg-primary/90 shadow-primary/25'
                 } ${isPending ? 'opacity-70 cursor-not-allowed' : ''}`}
               >
                 {isPending
                   ? 'Processing...'
                   : event.is_registered
                     ? 'Cancel Registration'
-                    : isRejected
-                      ? 'Not Accepted'
-                      : isRegistrationClosed
-                      ? 'Registration Closed'
-                      : event.is_full
-                        ? 'Event Full'
-                        : 'Register Now'}
+                    : guestSubmitted
+                      ? 'Registration Submitted ✓'
+                      : isRejected
+                        ? 'Not Accepted'
+                        : isRegistrationClosed
+                        ? 'Registration Closed'
+                        : event.is_full
+                          ? 'Event Full'
+                          : 'Register Now'}
               </motion.button>
             </>
           )}
@@ -310,6 +326,8 @@ export const EventCard = ({ event, index, darkMode }: EventCardProps) => {
         entityTitle={event.title}
         entityType="event"
         questions={questions}
+        allowGuestRegistration={event.allow_guest_registration}
+        requiresCv={event.requires_cv}
         isSubmitting={isRegistering}
         onSubmit={handleSubmitAnswers}
       />

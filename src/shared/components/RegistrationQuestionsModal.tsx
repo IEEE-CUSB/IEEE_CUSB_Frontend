@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Modal,
   InputField,
@@ -10,12 +11,26 @@ import {
 import { FaExclamationTriangle } from 'react-icons/fa';
 import toast from 'react-hot-toast';
 import { useTheme } from '@/shared/hooks/useTheme';
+import { useAppSelector } from '@/shared/store/hooks';
+import { savePostAuthRedirect } from '@/shared/utils/postAuthRedirect';
 import type {
+  GuestApplicantInfo,
   RegistrationAnswers,
   RegistrationQuestion,
 } from '@/shared/types/common';
 import { makeLocalFileCopy, FileReadError } from '@/shared/utils/localFileCopy';
-import { uploadApplicationFile } from '@/shared/queries/recruitment/recruitment.api';
+import {
+  uploadApplicationFile,
+  uploadGuestCv,
+} from '@/shared/queries/recruitment/recruitment.api';
+import {
+  ApplicantInfoFields,
+  createInitialApplicantInfo,
+  toGuestApplicantPayload,
+  validateApplicantInfo,
+  type ApplicantInfoErrors,
+  type ApplicantInfoValues,
+} from './ApplicantInfoFields';
 
 interface RegistrationQuestionsModalProps {
   isOpen: boolean;
@@ -23,10 +38,15 @@ interface RegistrationQuestionsModalProps {
   entityTitle: string;
   entityType: 'workshop' | 'event';
   questions: RegistrationQuestion[];
+  allowGuestRegistration?: boolean;
+  requiresCv?: boolean;
   isLoadingQuestions?: boolean;
   isErrorQuestions?: boolean;
   isSubmitting: boolean;
-  onSubmit: (answers: RegistrationAnswers) => Promise<void> | void;
+  onSubmit: (
+    answers: RegistrationAnswers,
+    guestInfo?: GuestApplicantInfo
+  ) => Promise<void> | void;
 }
 
 export const RegistrationQuestionsModal: React.FC<
@@ -37,15 +57,30 @@ export const RegistrationQuestionsModal: React.FC<
   entityTitle,
   entityType,
   questions,
+  allowGuestRegistration = false,
+  requiresCv,
   isLoadingQuestions = false,
   isErrorQuestions = false,
   isSubmitting,
   onSubmit,
 }) => {
   const { isDark } = useTheme();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated, user } = useAppSelector(state => state.auth);
+  const needsCv = requiresCv ?? entityType === 'workshop';
+  const hasAccountCv = Boolean(user?.cv_file_key);
+
   const [answers, setAnswers] = useState<RegistrationAnswers>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pendingFiles, setPendingFiles] = useState<Record<string, File>>({});
+  const [applicantInfo, setApplicantInfo] = useState<ApplicantInfoValues>(() =>
+    createInitialApplicantInfo(isAuthenticated ? user : null)
+  );
+  const [applicantErrors, setApplicantErrors] = useState<ApplicantInfoErrors>(
+    {}
+  );
+  const [pendingCvFile, setPendingCvFile] = useState<File | null>(null);
   const [isUploadingFiles, setIsUploadingFiles] = useState(false);
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
 
@@ -56,10 +91,13 @@ export const RegistrationQuestionsModal: React.FC<
       setAnswers({});
       setErrors({});
       setPendingFiles({});
+      setApplicantInfo(createInitialApplicantInfo(isAuthenticated ? user : null));
+      setApplicantErrors({});
+      setPendingCvFile(null);
       setIsUploadingFiles(false);
       setShowDiscardConfirm(false);
     }
-  }, [isOpen]);
+  }, [isOpen, isAuthenticated, user]);
 
   const sortedQuestions = useMemo(() => {
     if (!Array.isArray(questions)) return [];
@@ -69,23 +107,51 @@ export const RegistrationQuestionsModal: React.FC<
   }, [questions]);
 
   const hasUnsavedChanges = useMemo(() => {
-    if (Object.keys(pendingFiles).length > 0) return true;
+    if (pendingCvFile || Object.keys(pendingFiles).length > 0) return true;
     return Object.values(answers).some(val =>
       Array.isArray(val)
         ? val.length > 0
         : typeof val === 'string' && val.trim() !== ''
     );
-  }, [answers, pendingFiles]);
+  }, [answers, pendingFiles, pendingCvFile]);
 
   const busy = isSubmitting || isUploadingFiles;
 
   const handleRequestClose = () => {
     if (busy) return;
-    if (hasUnsavedChanges && sortedQuestions.length > 0) {
+    if (hasUnsavedChanges && (sortedQuestions.length > 0 || allowGuestRegistration)) {
       setShowDiscardConfirm(true);
       return;
     }
     onClose();
+  };
+
+  const handleApplicantChange = (
+    field: keyof ApplicantInfoValues,
+    value: string
+  ) => {
+    setApplicantInfo(prev => ({
+      ...prev,
+      [field]: value,
+      ...(field === 'faculty' ? { major: 'General' } : {}),
+    }));
+    if (applicantErrors[field]) {
+      setApplicantErrors(prev => {
+        const next = { ...prev };
+        delete next[field];
+        return next;
+      });
+    }
+  };
+
+  const handleCvFileChange = (file: File | null, error?: string) => {
+    setPendingCvFile(file);
+    setApplicantErrors(prev => {
+      const next = { ...prev };
+      if (error) next.cv = error;
+      else delete next.cv;
+      return next;
+    });
   };
 
   const handleConfirmDiscard = () => {
@@ -226,17 +292,43 @@ export const RegistrationQuestionsModal: React.FC<
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    const nextApplicantErrors = allowGuestRegistration
+      ? validateApplicantInfo(applicantInfo, {
+          requiresCv: needsCv,
+          hasAccountCv: isAuthenticated && hasAccountCv,
+          pendingCvFile,
+        })
+      : {};
     const newErrors = validateForm();
-    if (Object.keys(newErrors).length > 0) {
+
+    if (
+      Object.keys(nextApplicantErrors).length > 0 ||
+      Object.keys(newErrors).length > 0
+    ) {
+      setApplicantErrors(nextApplicantErrors);
       setErrors(newErrors);
-      toast.error('Please answer all required questions before submitting.');
-      scrollToFirstError(newErrors);
+      toast.error('Please fill in all required fields before submitting.');
+      if (Object.keys(nextApplicantErrors).length === 0) {
+        scrollToFirstError(newErrors);
+      }
       return;
     }
 
     try {
       setIsUploadingFiles(true);
       const finalAnswers: RegistrationAnswers = {};
+      let uploadedCvKey: string | undefined;
+
+      if (allowGuestRegistration && pendingCvFile) {
+        try {
+          const res = await uploadGuestCv(pendingCvFile);
+          uploadedCvKey = res.public_id;
+        } catch {
+          toast.error('Failed to upload CV. Please check it is a valid PDF under 5 MB.');
+          setIsUploadingFiles(false);
+          return;
+        }
+      }
 
       for (const q of sortedQuestions) {
         const pendingFile = pendingFiles[q.id];
@@ -263,8 +355,12 @@ export const RegistrationQuestionsModal: React.FC<
         }
       }
 
+      const guestPayload = allowGuestRegistration
+        ? toGuestApplicantPayload(applicantInfo, uploadedCvKey)
+        : undefined;
+
       setIsUploadingFiles(false);
-      await onSubmit(finalAnswers);
+      await onSubmit(finalAnswers, guestPayload);
     } catch {
       setIsUploadingFiles(false);
     }
@@ -318,6 +414,27 @@ export const RegistrationQuestionsModal: React.FC<
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="space-y-6">
+              {allowGuestRegistration && (
+                <ApplicantInfoFields
+                  values={applicantInfo}
+                  errors={applicantErrors}
+                  onChange={handleApplicantChange}
+                  isAuthenticated={isAuthenticated}
+                  requiresCv={needsCv}
+                  hasAccountCv={isAuthenticated && hasAccountCv}
+                  pendingCvFile={pendingCvFile}
+                  onCvFileChange={handleCvFileChange}
+                  onSignInClick={() => {
+                    savePostAuthRedirect(location.pathname + location.search);
+                    onClose();
+                    navigate('/login');
+                  }}
+                  disabled={busy}
+                  isDark={isDark}
+                  idPrefix={`reg-${entityType}`}
+                />
+              )}
+
               {sortedQuestions.length > 0 ? (
                 <>
                   <p
@@ -486,7 +603,7 @@ export const RegistrationQuestionsModal: React.FC<
                     ))}
                   </div>
                 </>
-              ) : (
+              ) : !allowGuestRegistration ? (
                 <p
                   className={`text-sm py-4 ${
                     isDark ? 'text-gray-400' : 'text-gray-600'
@@ -495,7 +612,7 @@ export const RegistrationQuestionsModal: React.FC<
                   No additional questions are required for this {entityType}.
                   Click below to confirm your registration.
                 </p>
-              )}
+              ) : null}
 
               <div className="flex justify-end gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
                 <Button
@@ -510,7 +627,7 @@ export const RegistrationQuestionsModal: React.FC<
                   buttonText={
                     busy
                       ? 'Submitting...'
-                      : sortedQuestions.length > 0
+                      : sortedQuestions.length > 0 || allowGuestRegistration
                         ? 'Submit Registration'
                         : 'Confirm Registration'
                   }

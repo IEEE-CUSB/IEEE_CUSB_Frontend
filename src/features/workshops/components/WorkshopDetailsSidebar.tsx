@@ -32,6 +32,7 @@ interface WorkshopDetailsSidebarProps {
   workshopTitle?: string;
   isRegistered?: boolean;
   requiresCv?: boolean;
+  allowGuestRegistration?: boolean;
   registrationStatus?: RegistrationStatus | null;
   registrationId?: string;
   capacity?: number;
@@ -50,6 +51,7 @@ export const WorkshopDetailsSidebar = ({
   workshopTitle = 'Workshop',
   isRegistered,
   requiresCv,
+  allowGuestRegistration,
   registrationStatus,
   capacity,
   remainingSpots,
@@ -73,15 +75,21 @@ export const WorkshopDetailsSidebar = ({
     closeModal: closeQuestionsModal,
     questions,
     isCheckingQuestions,
+    guestSubmitted,
     handleStartRegistration,
     handleSubmitAnswers,
   } = useRegistrationWithQuestions({
     entityId: workshopIdStr,
     entityType: 'workshop',
     requiresCv,
+    allowGuestRegistration,
     isAuthenticated,
-    onRegister: answers =>
-      register(answers ? { id: workshopIdStr, answers } : workshopIdStr),
+    onRegister: (answers, guestInfo) =>
+      register(
+        answers || guestInfo
+          ? { id: workshopIdStr, answers, guestInfo }
+          : workshopIdStr
+      ),
   });
 
   const handleRegister = () => {
@@ -546,6 +554,16 @@ export const WorkshopDetailsSidebar = ({
                 {isPending ? 'Processing...' : 'Cancel Registration'}
               </button>
             </div>
+          ) : guestSubmitted ? (
+            <div
+              className={`p-4 rounded-lg text-sm font-medium ${
+                darkMode
+                  ? 'bg-green-900/40 text-green-300'
+                  : 'bg-green-50 text-green-700'
+              }`}
+            >
+              Registration submitted! Updates will be sent to your email.
+            </div>
           ) : (
             <div className="space-y-4">
               <p
@@ -619,6 +637,8 @@ export const WorkshopDetailsSidebar = ({
         entityTitle={workshopTitle}
         entityType="workshop"
         questions={questions}
+        allowGuestRegistration={allowGuestRegistration}
+        requiresCv={requiresCv}
         isSubmitting={isRegistering}
         onSubmit={handleSubmitAnswers}
       />

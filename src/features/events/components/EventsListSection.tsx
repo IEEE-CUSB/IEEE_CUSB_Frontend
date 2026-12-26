@@ -66,6 +66,7 @@ const transformEvent = (event: Event) => {
     image: event.image_url || 'https://images.unsplash.com/photo-1540575467063-178a50c2df87?w=800',
     is_registered: event.is_registered,
     requires_cv: event.requires_cv,
+    allow_guest_registration: event.allow_guest_registration,
     registration_status: getRegistrationStatus(event),
     registration_id: event.registration_id,
   };

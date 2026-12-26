@@ -63,3 +63,14 @@ export interface RegistrationQuestion {
 
 export type RegistrationAnswerValue = string | string[];
 export type RegistrationAnswers = Record<string, RegistrationAnswerValue>;
+
+export interface GuestApplicantInfo {
+  name: string;
+  email: string;
+  phone: string;
+  university: string;
+  faculty: string;
+  academic_year: number;
+  major?: string;
+  cv_file_key?: string;
+}

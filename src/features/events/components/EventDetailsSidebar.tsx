@@ -38,6 +38,7 @@ interface EventDetailsSidebarProps {
   eventTitle?: string;
   isRegistered?: boolean;
   requiresCv?: boolean;
+  allowGuestRegistration?: boolean;
   registrationStatus?: RegistrationStatus | null;
   registrationId?: string;
   capacity?: number;
@@ -61,6 +62,7 @@ export const EventDetailsSidebar = ({
   eventTitle = 'Event',
   isRegistered,
   requiresCv,
+  allowGuestRegistration,
   registrationStatus,
   capacity,
   remainingSpots,
@@ -84,15 +86,21 @@ export const EventDetailsSidebar = ({
     closeModal: closeQuestionsModal,
     questions,
     isCheckingQuestions,
+    guestSubmitted,
     handleStartRegistration,
     handleSubmitAnswers,
   } = useRegistrationWithQuestions({
     entityId: eventIdStr,
     entityType: 'event',
     requiresCv,
+    allowGuestRegistration,
     isAuthenticated,
-    onRegister: answers =>
-      register(answers ? { eventId: eventIdStr, answers } : eventIdStr),
+    onRegister: (answers, guestInfo) =>
+      register(
+        answers || guestInfo
+          ? { eventId: eventIdStr, answers, guestInfo }
+          : eventIdStr
+      ),
   });
 
   const handleRegister = () => {
@@ -632,6 +640,16 @@ export const EventDetailsSidebar = ({
                 {isPending ? 'Processing...' : 'Cancel Registration'}
               </button>
             </div>
+          ) : guestSubmitted ? (
+            <div
+              className={`p-4 rounded-lg text-sm font-medium ${
+                darkMode
+                  ? 'bg-green-900/40 text-green-300'
+                  : 'bg-green-50 text-green-700'
+              }`}
+            >
+              Registration submitted! Updates will be sent to your email.
+            </div>
           ) : (
             <div className="space-y-4">
               <p
@@ -705,6 +723,8 @@ export const EventDetailsSidebar = ({
         entityTitle={eventTitle}
         entityType="event"
         questions={questions}
+        allowGuestRegistration={allowGuestRegistration}
+        requiresCv={requiresCv}
         isSubmitting={isRegistering}
         onSubmit={handleSubmitAnswers}
       />

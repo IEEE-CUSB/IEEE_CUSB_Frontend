@@ -282,9 +282,16 @@ export default function SharedRegistrationsPage() {
                         className="transition-colors hover:bg-muted/30"
                       >
                         <td className="px-5 py-4 sm:px-6">
-                          <p className="font-medium text-foreground">
-                            {reg.user?.name || 'Unknown registrant'}
-                          </p>
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-medium text-foreground">
+                              {reg.user?.name || 'Unknown registrant'}
+                            </p>
+                            {reg.is_guest && (
+                              <span className="inline-flex rounded px-1.5 py-0.5 text-[10px] font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-300">
+                                Guest
+                              </span>
+                            )}
+                          </div>
                           <p className="mt-1 text-xs text-muted-foreground">
                             {reg.user?.email || 'Email not provided'}
                           </p>
