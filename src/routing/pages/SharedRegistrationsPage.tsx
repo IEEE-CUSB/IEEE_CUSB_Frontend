@@ -346,14 +346,14 @@ export default function SharedRegistrationsPage() {
 
         {selected && (
           <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 backdrop-blur-sm sm:p-6"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-contain bg-black/60 p-3 backdrop-blur-sm sm:p-6"
             onClick={() => setSelected(null)}
           >
             <section
               role="dialog"
               aria-modal="true"
               aria-labelledby="shared-registrant-title"
-              className="max-h-[92vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-border bg-background shadow-2xl"
+              className="max-h-[92vh] w-full max-w-3xl overflow-y-auto overscroll-contain rounded-3xl border border-border bg-background shadow-2xl"
               onClick={event => event.stopPropagation()}
             >
               <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-border bg-background/95 px-5 py-4 backdrop-blur sm:px-7">

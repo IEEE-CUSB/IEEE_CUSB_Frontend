@@ -281,7 +281,7 @@ export const RecruitmentSection = () => {
                     </p>
                   </div>
                 ) : (
-                  <div className="space-y-3 max-h-[600px] overflow-y-auto pr-1">
+                  <div className="space-y-3 max-h-[600px] overflow-y-auto overscroll-contain pr-1">
                     <AnimatePresence>
                       {myApplications.map((app: Application) => {
                         const vacancy = (vacanciesData as Vacancy[]).find(

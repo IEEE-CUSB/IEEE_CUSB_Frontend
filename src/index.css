@@ -97,6 +97,29 @@
       Roboto,
       sans-serif;
   }
+
+  /* Prevent scroll chaining from modals, backdrops, and inner scroll containers to the underlying page */
+  dialog:modal,
+  [role='dialog'],
+  [aria-modal='true'] {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+
+  .overflow-y-auto,
+  .overflow-y-scroll,
+  .overflow-auto {
+    overscroll-behavior: contain;
+  }
+
+  .fixed.inset-0 {
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
 }
 
 @layer utilities {
